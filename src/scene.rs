@@ -47,6 +47,9 @@ pub struct TextureSource {
     /// Fixed size in pixels.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub size: Option<[u32; 2]>,
+    /// Layers of a 3D texture; with a fixed size, and written by compute passes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub depth: Option<u32>,
     /// Size as a fraction of the screen, when there is no fixed one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scale: Option<f32>,
@@ -82,6 +85,9 @@ pub struct PassSource {
     pub load: bool,
     #[serde(default = "one")]
     pub repeat: u32,
+    /// Only with the first picture, for what never changes.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub once: bool,
 }
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -126,6 +132,11 @@ impl Source {
             ensure!(sized.iter().filter(|s| **s).count() == 1, "scene: texture {} needs one of source, size and scale", t.name);
             ensure!(t.size.map_or(true, |s| s.iter().all(|v| (1..=8192).contains(v))), "scene: texture {}: size must be 1..8192", t.name);
             ensure!(t.scale.map_or(true, |s| s > 0. && s <= 2.), "scene: texture {}: scale must be above 0 and at most 2", t.name);
+            ensure!(
+                t.depth.map_or(true, |d| (2..=256).contains(&d) && t.size.is_some_and(|s| s[0] <= 256 && s[1] <= 256)),
+                "scene: texture {}: a 3D texture has a size and depth of at most 256",
+                t.name
+            );
             ensure!(!t.keep || t.source.is_none(), "scene: texture {}: a picture cannot be kept", t.name);
         }
         for (i, p) in self.pass.iter().enumerate() {
@@ -141,6 +152,7 @@ impl Source {
                 let target = p.target.as_deref().with_context(|| format!("scene pass {i}: missing target"))?;
                 let texture = self.texture.iter().find(|t| t.name == target);
                 let texture = texture.with_context(|| format!("scene pass {i}: no texture {target:?}"))?;
+                ensure!(texture.depth.is_none(), "scene pass {i}: {target} is a 3D texture");
                 ensure!(texture.source.is_none(), "scene pass {i}: {target} is a picture");
                 ensure!(!(p.load && texture.keep), "scene pass {i}: load cannot be used with a kept texture");
             }
@@ -173,15 +185,19 @@ type Uses = (bool, Vec<Use>);
 /// Layouts are made here and not by wgpu, which panics about a pipeline with a mistake before it can be reported.
 fn binding_type(module: &naga::Module, var: &naga::GlobalVariable) -> Result<BindingType> {
     let buffer = |ty| BindingType::Buffer { ty, has_dynamic_offset: false, min_binding_size: None };
+    let view = |dim: &naga::ImageDimension| match dim {
+        naga::ImageDimension::D3 => TextureViewDimension::D3,
+        _ => TextureViewDimension::D2,
+    };
     Ok(match (&var.space, &module.types[var.ty].inner) {
         (naga::AddressSpace::Storage { access }, _) => {
             buffer(BufferBindingType::Storage { read_only: !access.contains(naga::StorageAccess::STORE) })
         }
         (_, naga::TypeInner::Sampler { comparison: false }) => BindingType::Sampler(SamplerBindingType::Filtering),
-        (_, naga::TypeInner::Image { dim: naga::ImageDimension::D2, arrayed: false, class }) => match class {
+        (_, naga::TypeInner::Image { dim: dim @ (naga::ImageDimension::D2 | naga::ImageDimension::D3), arrayed: false, class }) => match class {
             naga::ImageClass::Sampled { kind: naga::ScalarKind::Float, multi: false } => BindingType::Texture {
                 sample_type: TextureSampleType::Float { filterable: true },
-                view_dimension: TextureViewDimension::D2,
+                view_dimension: view(dim),
                 multisampled: false,
             },
             naga::ImageClass::Storage { format, access } if *access == naga::StorageAccess::STORE => BindingType::StorageTexture {
@@ -192,11 +208,11 @@ fn binding_type(module: &naga::Module, var: &naga::GlobalVariable) -> Result<Bin
                     naga::StorageFormat::Rgba32Float => TextureFormat::Rgba32Float,
                     _ => anyhow::bail!("scene: a compute pass writes rgba16float, rgba32float or rgba8unorm"),
                 },
-                view_dimension: TextureViewDimension::D2,
+                view_dimension: view(dim),
             },
             _ => anyhow::bail!("scene: {:?} is a kind of texture that is not there", var.name),
         },
-        _ => anyhow::bail!("scene: {:?} must be a storage buffer, a flat texture or a sampler", var.name),
+        _ => anyhow::bail!("scene: {:?} must be a storage buffer, a texture or a sampler", var.name),
     })
 }
 /// What the background reads; it is checked before its pipeline is made.
@@ -263,6 +279,7 @@ pub struct Scene {
     background: Vec<Use>,
     background_groups: HashMap<u32, BindGroup>,
     last: Option<f32>,
+    started: bool,
 }
 impl Scene {
     pub fn new(d: &Device, uniform: &Buffer, source: &Source, root: &Path, background: Vec<Use>) -> Result<Self> {
@@ -384,6 +401,7 @@ impl Scene {
             d.create_sampler(&SamplerDescriptor {
                 address_mode_u: mode,
                 address_mode_v: mode,
+                address_mode_w: mode,
                 mag_filter: FilterMode::Linear,
                 min_filter: FilterMode::Linear,
                 ..Default::default()
@@ -410,6 +428,7 @@ impl Scene {
             background,
             background_groups: HashMap::new(),
             last: None,
+            started: false,
         })
     }
     /// Seconds since the last frame, 0 for the first and after a jump.
@@ -438,14 +457,15 @@ impl Scene {
             changed = true;
             t.size = size;
             t.front = 0;
-            let extent = Extent3d { width: size[0], height: size[1], depth_or_array_layers: 1 };
+            let extent = Extent3d { width: size[0], height: size[1], depth_or_array_layers: t.source.depth.unwrap_or(1) };
+            let dimension = if t.source.depth.is_some() { TextureDimension::D3 } else { TextureDimension::D2 };
             let make = |format, usage| {
                 d.create_texture(&TextureDescriptor {
                     label: Some(&t.source.name),
                     size: extent,
                     mip_level_count: 1,
                     sample_count: 1,
-                    dimension: TextureDimension::D2,
+                    dimension,
                     format,
                     usage,
                     view_formats: &[],
@@ -464,7 +484,10 @@ impl Scene {
             }
             let written = format!("{}_next", t.source.name);
             let stored = self.passes.iter().any(|p| p.uses.iter().any(|u| u.name == written));
-            let mut usage = TextureUsages::TEXTURE_BINDING | TextureUsages::RENDER_ATTACHMENT;
+            let mut usage = TextureUsages::TEXTURE_BINDING;
+            if t.source.depth.is_none() {
+                usage |= TextureUsages::RENDER_ATTACHMENT;
+            }
             if stored {
                 usage |= TextureUsages::STORAGE_BINDING;
             }
@@ -507,6 +530,9 @@ impl Scene {
         self.resize(d, q, size);
         for i in 0..self.passes.len() {
             let p = self.source.pass[i].clone();
+            if p.once && self.started {
+                continue;
+            }
             for _ in 0..p.repeat {
                 let key = self.halves();
                 if !self.passes[i].groups.contains_key(&key) {
@@ -546,6 +572,7 @@ impl Scene {
                 }
             }
         }
+        self.started = true;
     }
     /// What the background's pipeline reads of this scene; call after `run`.
     pub fn prepare_background(&mut self, d: &Device, pipeline: &RenderPipeline) {

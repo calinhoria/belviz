@@ -201,9 +201,16 @@ struct Camera { at: vec3f, right: vec3f, up: vec3f, front: vec3f, zoom: f32 }
 fn camera() -> Camera {
     let t = frame.time;
     var c: Camera;
-    c.at = vec3f(.38 * sin(t * .071), 1.12 + .07 * sin(t * .053 + 1.), 5.15);
-    c.front = normalize(vec3f(.10 * sin(t * .047), .86, -1.) - c.at);
-    c.right = normalize(cross(c.front, vec3f(0., 1., 0.)));
+    // It circles the row, comes close and goes back, rises and sinks, each at its own pace. The city is a picture of
+    // 130 degrees, so it never turns past its edges.
+    let turn = .43 * sin(t * .105) + .09 * sin(t * .043);
+    let close = .5 - .5 * cos(t * .079);
+    let far = mix(5.9, 2.9, close * close * (3. - 2. * close));
+    let aim = vec3f(1.25 * close * sin(t * .067), mix(.86, .60, close), -.80);
+    c.at = aim + vec3f(sin(turn) * far, mix(.30, .16, close) + .22 * sin(t * .061 + 1.), cos(turn) * far);
+    c.front = normalize(aim - c.at);
+    let lean = .022 * sin(t * .089);
+    c.right = normalize(cross(c.front, vec3f(sin(lean), cos(lean), 0.)));
     c.up = cross(c.right, c.front);
     // Narrow screens see the whole row too.
     c.zoom = min(3.05, 1.70 * frame.size.x / frame.size.y);
@@ -363,7 +370,8 @@ fn from_jets(p: vec3f, n: vec3f) -> vec3f {
         var r = reflect(dir, n);
         r.y = abs(r.y);
         var back = city(r);
-        let reach = (row_z(p.x) - p.z) / min(r.z, -.05);
+        var reach = (row_z(p.x) - p.z) / min(r.z, -.05);
+        reach = (row_z(p.x + r.x * max(reach, 0.)) - p.z) / min(r.z, -.05);
         if (reach > 0.) {
             let q = p + r * reach;
             let m = project(c, vec3f(q.x, -q.y, q.z));

@@ -38,15 +38,15 @@ Playerul acceptă și un dosar: `cargo run -- --preset presets/themes`.
 
 ## Scene cu program propriu
 
-`[scene]` dă presetului propriul program WGSL, cu buffere, texturi și treceri de calcul sau desen, rulate în ordine înaintea fundalului. Funcția `visualize` citește texturile făcute de ele. Exemplu complet: `presets/scenes/fountain.belviz`, o fântână cu 40 de jeturi pentru plăci video rapide.
+`[scene]` dă presetului propriul program WGSL, cu buffere, texturi și treceri de calcul sau desen, rulate în ordine înaintea fundalului. Funcția `visualize` citește texturile făcute de ele. Exemple complete, pentru plăci video rapide: `presets/scenes/fountain.belviz`, o fântână cu 40 de jeturi, și `presets/scenes/discoball.belviz`, un glob cu oglinzi, lasere și fum, calculat în întregime.
 
 ```sh
 cargo run --release -- --audio "/cale/piesa.flac" --preset presets/scenes/fountain.belviz
 ```
 
 - `[[scene.buffer]]`: `name` și `size` în octeți; la început conține zerouri.
-- `[[scene.texture]]`: `name` și una dintre `source` (imagine), `size = [l, î]` sau `scale` (fracție din ecran). `format` este implicit rgba16float. Cu `keep = true`, `x` este imaginea precedentă, iar `x_next` cea scrisă de o trecere de calcul.
-- `[[scene.pass]]`: `compute` și `groups`, sau `fragment`, `target` și opțional `vertex`, `vertices`, `instances`, `blend` (`add`, `over`) și `load`. `repeat` repetă trecerea.
+- `[[scene.texture]]`: `name` și una dintre `source` (imagine), `size = [l, î]` sau `scale` (fracție din ecran). `depth` lângă `size` face o textură 3D, scrisă de treceri de calcul prin `x_next`. `format` este implicit rgba16float. Cu `keep = true`, `x` este imaginea precedentă, iar `x_next` cea scrisă de o trecere de calcul.
+- `[[scene.pass]]`: `compute` și `groups`, sau `fragment`, `target` și opțional `vertex`, `vertices`, `instances`, `blend` (`add`, `over`) și `load`. `repeat` repetă trecerea, iar cu `once = true` rulează doar la prima imagine.
 - Variabilele din `@group(1)` se leagă după nume. `linear` și `tiled` sunt samplere; `b_read` este bufferul `b` citit într-un vertex shader. `frame.motion.x` este timpul de la cadrul precedent.
 - Nu se poate combina cu `coarse` sau `[feedback]`.
 

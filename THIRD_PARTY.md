@@ -16,4 +16,4 @@ BelViz is licensed under the GPL-3.0 (see `LICENSE`). It contains or follows the
 
 `presets/scenes/fountain/skyline.jpg` is made from "Shanghai Bund" of Poly Haven
 (https://polyhaven.com/a/shanghai_bund), CC0: cropped and put out of focus. The film curve
-in `presets/scenes/fountain.belviz` is Krzysztof Narkowicz's fit of ACES (CC0).
+in `presets/scenes/fountain.belviz` and `presets/scenes/discoball.belviz` is Krzysztof Narkowicz's fit of ACES (CC0).
