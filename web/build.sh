@@ -15,4 +15,6 @@ if command -v "${WASM_OPT:-wasm-opt}" >/dev/null; then
 	mv web/pkg/small.wasm web/pkg/belviz_web_bg.wasm
 fi
 cp web/belviz.js web/pkg/
+rm -rf web/pkg/scenes
+cp -R presets/scenes web/pkg/
 ls -l web/pkg
