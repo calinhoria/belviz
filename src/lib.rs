@@ -34,6 +34,9 @@ mod expr;
 mod foreground;
 mod overlay;
 mod particles;
+mod platform;
+#[cfg(target_arch = "wasm32")]
+pub use platform::files;
 mod post;
 mod shape;
 mod stack;
@@ -318,7 +321,7 @@ impl Small {
 }
 
 /// What a thread made, if there was one.
-fn done<T>(thread: Option<std::thread::ScopedJoinHandle<T>>) -> Option<T> {
+fn done<T>(thread: Option<platform::ScopedJoinHandle<T>>) -> Option<T> {
     Some(match thread?.join() {
         Ok(made) => made,
         Err(panic) => std::panic::resume_unwind(panic),
@@ -726,7 +729,7 @@ impl Renderer {
         // Compiling shaders and unpacking pictures takes a small box seconds, so everything is
         // made side by side.
         d.push_error_scope(ErrorFilter::Validation);
-        let made = std::thread::scope(|s| -> Result<_> {
+        let made = platform::scope(|s| -> Result<_> {
             let effects = has_effects
                 .then(|| s.spawn(|| effects::Layer::new(d, host_format, &p.effects, &p.root)));
             let layer = bars_buffer.map(|buffer| {

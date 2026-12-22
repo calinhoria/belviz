@@ -140,7 +140,7 @@ impl Document {
                 file.metadata()?.len() <= 4 * 1024 * 1024,
                 "preset too large"
             );
-            let bytes = std::fs::read(file)?;
+            let bytes = crate::platform::files::read(file)?;
             let name = file
                 .file_stem()
                 .context("missing filename")?
@@ -150,7 +150,7 @@ impl Document {
             doc.root = parent;
             Ok((doc, meta.warnings.into_iter().collect()))
         } else {
-            let text = std::fs::read_to_string(file)?;
+            let text = crate::platform::files::read_to_string(file)?;
             let mut doc = Self::from_toml(&text)?;
             doc.root = parent;
             doc.original = Some(text.into());

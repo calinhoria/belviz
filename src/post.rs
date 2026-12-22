@@ -105,7 +105,7 @@ impl Post {
             })
         };
         let entries = ["bloom_x", "bloom_y", "blur_x", "blur_y", "composite"];
-        let pipelines = std::thread::scope(|s| {
+        let pipelines = crate::platform::scope(|s| {
             entries
                 .map(|entry| {
                     let make = &make;

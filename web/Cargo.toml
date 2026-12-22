@@ -1,0 +1,18 @@
+[package]
+name = "belviz-web"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+
+[lib]
+crate-type = ["cdylib"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+belviz = { path = "..", default-features = false }
+console_error_panic_hook = "0.1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+js-sys = "0.3"
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = ["HtmlCanvasElement"] }
+wgpu = "22.1"

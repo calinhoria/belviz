@@ -2,6 +2,7 @@ use crate::{
     expr::{Expr, Inputs},
     parse_rgb, Value,
 };
+use crate::platform::files as disk;
 use anyhow::{anyhow, ensure, Context, Result};
 use fontdue::{
     layout::{CoordinateSystem, Layout, TextStyle},
@@ -633,7 +634,7 @@ struct Picture {
 impl Picture {
     fn load(path: &Path) -> Result<Self> {
         let file = || path.display().to_string();
-        let image = decode(&std::fs::read(path).with_context(file)?).with_context(file)?;
+        let image = decode(&disk::read(path).with_context(file)?).with_context(file)?;
         let solid = image.as_raw().chunks_exact(4).all(|p| p[3] == 255);
         Ok(Self {
             smaller: Arc::new(smaller(&image)),
@@ -651,7 +652,7 @@ fn load_all<T: Send>(
     let cores = std::thread::available_parallelism().map_or(1, |n| n.get());
     let next = std::sync::atomic::AtomicUsize::new(0);
     let done = std::sync::Mutex::new(vec![]);
-    std::thread::scope(|s| {
+    crate::platform::scope(|s| {
         for _ in 0..cores.saturating_sub(1).clamp(1, 4).min(files.len()) {
             s.spawn(|| {
                 while let Some(file) =
@@ -917,12 +918,12 @@ impl Layer {
             }
         }
         // The largest first, so that none is left for the end.
-        files.sort_by_key(|f| std::cmp::Reverse(std::fs::metadata(f).map_or(0, |m| m.len())));
+        files.sort_by_key(|f| std::cmp::Reverse(disk::size(f)));
         let assets = load_all(files, |path| {
             if !fonts.contains(path) {
                 return Picture::load(path).map(Asset::Picture);
             }
-            let bytes = std::fs::read(path).with_context(|| path.display().to_string())?;
+            let bytes = disk::read(path).with_context(|| path.display().to_string())?;
             let font = Font::from_bytes(bytes, Default::default()).map_err(|s| anyhow!("{s}"))?;
             Ok(Asset::Font(Arc::new(font)))
         })?;

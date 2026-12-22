@@ -485,7 +485,7 @@ impl Layer {
         });
         let (texture_pixels, user_size) = if let Some(name) = &config.texture {
             let path = root.join(name);
-            let bytes = std::fs::read(&path).with_context(|| path.display().to_string())?;
+            let bytes = crate::platform::files::read(&path).with_context(|| path.display().to_string())?;
             let image = crate::media::decode(&bytes).with_context(|| path.display().to_string())?;
             let size = [image.width(), image.height()];
             (Some(image.into_raw()), size)

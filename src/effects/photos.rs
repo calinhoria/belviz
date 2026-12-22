@@ -58,7 +58,7 @@ pub fn studio(d: &Device, q: &Queue) -> TextureView {
 pub fn wood(d: &Device, q: &Queue) -> TextureView {
     static PIXELS: OnceLock<Vec<u8>> = OnceLock::new();
     let pixels = PIXELS.get_or_init(|| {
-        std::thread::scope(|scope| {
+        crate::platform::scope(|scope| {
             let all = WOODS.map(|jpg| scope.spawn(|| mips(jpg)));
             all.map(|t| t.join().unwrap()).concat()
         })

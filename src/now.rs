@@ -34,7 +34,16 @@ pub fn local() -> [f32; 3] {
     parts([t[4], t[5], t[6]], t[7] as u32, [t[2], t[3]])
 }
 
-#[cfg(not(any(unix, windows)))]
+#[cfg(target_arch = "wasm32")]
+pub fn local() -> [f32; 3] {
+    let t = js_sys::Date::new_0();
+    let [h, m, s, day, date] =
+        [t.get_hours(), t.get_minutes(), t.get_seconds(), t.get_day(), t.get_date()]
+            .map(|v| v as i32);
+    parts([h, m, s], t.get_milliseconds(), [day, date])
+}
+
+#[cfg(not(any(unix, windows, target_arch = "wasm32")))]
 pub fn local() -> [f32; 3] {
     parts([0; 3], 0, [0, 1])
 }
