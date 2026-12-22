@@ -73,6 +73,9 @@ pub struct Document {
     pub shape: Vec<shape::Source>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub particles: Vec<crate::particles::Source>,
+    /// The preset's own GPU program, see scene.rs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scene: Option<crate::scene::Source>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub milk_object: Vec<crate::custom::Source>,
     /// Directory used to resolve relative resources; never written to disk.
@@ -112,6 +115,7 @@ impl Default for Document {
             waveform: vec![],
             shape: vec![],
             particles: vec![],
+            scene: None,
             milk_object: vec![],
             root: PathBuf::from("."),
             original: None,
@@ -230,7 +234,8 @@ impl Document {
             .as_ref()
             .and_then(|fg| fg.texture.as_deref());
         let shaders = self.effect.iter().filter_map(|fx| fx.shader.as_deref());
-        for texture in texture.into_iter().chain(shaders) {
+        let scene = self.scene.iter().flat_map(|s| s.files());
+        for texture in texture.into_iter().chain(shaders).chain(scene) {
             let text = Path::new(texture);
             if text.is_relative() && !texture.split(['/', '\\']).any(|p| p == "..") {
                 let src = self.root.join(text);
@@ -419,7 +424,12 @@ impl TryFrom<Document> for Preset {
             coarse == 1 || feedback.is_none(),
             "coarse cannot be used together with feedback"
         );
+        ensure!(
+            raw.scene.is_none() || (coarse == 1 && feedback.is_none()),
+            "scene cannot be used together with coarse or feedback"
+        );
         let p = Self {
+            scene: raw.scene.map(|s| s.compile()).transpose()?,
             effects: crate::effects::compile(raw.effect, &script.names, &components)?,
             media,
             ordered: milk_grid::compile(&raw.ordered, &script.names, false)?,

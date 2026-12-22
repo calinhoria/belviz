@@ -11,3 +11,9 @@ BelViz is licensed under the GPL-3.0 (see `LICENSE`). It contains or follows the
 | Inter | `editor/dist/assets` | SIL OFL 1.1 |
 | wgpu, naga and the other Rust crates | `Cargo.lock` | MIT, Apache-2.0 and similar, each as it states |
 | React, Radix UI and the other packages of the editor | `editor/package-lock.json`, built into `editor/dist` | MIT and similar, each as it states |
+
+## Fountain scene
+
+`presets/scenes/fountain/skyline.jpg` is made from "Shanghai Bund" of Poly Haven
+(https://polyhaven.com/a/shanghai_bund), CC0: cropped and put out of focus. The film curve
+in `presets/scenes/fountain.belviz` is Krzysztof Narkowicz's fit of ACES (CC0).

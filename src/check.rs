@@ -5,7 +5,7 @@ use serde::Serialize;
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct ShaderProblem {
-    /// `fragment`, `foreground` or `effect`.
+    /// `fragment`, `scene`, `foreground` or `effect`.
     pub part: &'static str,
     /// Position in the effect list when `part` is `effect`.
     pub index: usize,
@@ -24,6 +24,18 @@ impl Document {
         if crate::live::structure(&preset).is_some() {
             let code = crate::scene_code(&preset);
             out.extend(check("fragment", 0, &code, &preset.fragment));
+        }
+        if let Some(scene) = &preset.scene {
+            match scene.text(&preset.root) {
+                Ok(text) => out.extend(check("scene", 0, &crate::scene::code(&text), &text)),
+                Err(e) => out.push(ShaderProblem {
+                    part: "scene",
+                    index: 0,
+                    line: None,
+                    column: None,
+                    message: format!("{e:#}"),
+                }),
+            }
         }
         if let Some(fg) = &preset.foreground {
             out.extend(check("foreground", 0, &foreground::code(fg), fg.parts().0));
@@ -117,7 +129,7 @@ mod tests {
     const GOOD: &str = "fn visualize(uv: vec2f) -> vec3f { return vec3f(uv, 0.); }";
     #[test]
     fn bundled_presets_are_clean() {
-        for dir in ["presets", "presets/effects"] {
+        for dir in ["presets", "presets/effects", "presets/scenes"] {
             for file in std::fs::read_dir(dir).unwrap() {
                 let path = file.unwrap().path();
                 if path.extension().is_some_and(|e| e == "belviz") {

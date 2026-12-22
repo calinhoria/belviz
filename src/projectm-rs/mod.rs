@@ -801,6 +801,7 @@ pub(crate) fn build_document(name: &str, text: &str) -> Result<(crate::Document,
             .insert(format!("Ignored keys: {}", unused.join(", ")));
     }
     let document = crate::Document {
+        scene: None,
         coarse: None,
         nation: false,
         aspect: None,
@@ -1024,6 +1025,7 @@ pub(crate) fn compile_document(document: &crate::Document) -> Result<(Preset, Co
         .map(|s| s.compile(script_names))
         .collect::<Result<_>>()?;
     let preset = Preset {
+        scene: None,
         nation: false,
         coarse: 1,
         aspect: None,

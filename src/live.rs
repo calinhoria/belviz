@@ -49,6 +49,7 @@ pub(crate) fn structure(p: &Preset) -> Option<String> {
             p.feedback.is_some(),
             p.post.is_some(),
             p.foreground.as_ref().map(|f| f.parts()),
+            &p.scene,
         )
     );
     for item in &p.media {

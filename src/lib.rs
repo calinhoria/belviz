@@ -35,6 +35,7 @@ mod foreground;
 mod overlay;
 mod particles;
 mod platform;
+mod scene;
 #[cfg(target_arch = "wasm32")]
 pub use platform::files;
 mod post;
@@ -49,6 +50,7 @@ pub mod source {
         media::{Align, Source as Media},
         particles::Source as Particles,
         post::Source as Post,
+        scene::Source as Scene,
         script::Source as Script,
         shape::{Color, Kind as ShapeKind, Source as Shape},
         wave::{Direction, Kind as WaveKind, Source as Waveform},
@@ -90,6 +92,7 @@ pub struct Preset {
     nation: bool,
     feedback: Option<Feedback<Expr>>,
     script: Script,
+    scene: Option<scene::Source>,
 }
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
@@ -559,6 +562,7 @@ pub struct Renderer {
     nation: Option<Box<nation::Nation>>,
     pipeline: RenderPipeline,
     small: Option<Small>,
+    scene: Option<scene::Scene>,
     /// The shape it was made for, and the picture of it for a screen of another shape.
     framed: Option<(f32, Small)>,
     group: Option<BindGroup>,
@@ -728,6 +732,7 @@ impl Renderer {
         let has_shapes = !p.shapes.is_empty();
         // Compiling shaders and unpacking pictures takes a small box seconds, so everything is
         // made side by side.
+        let background = p.scene.as_ref().map(|_| scene::background(&scene_code(p))).transpose()?;
         d.push_error_scope(ErrorFilter::Validation);
         let made = platform::scope(|s| -> Result<_> {
             let effects = has_effects
@@ -773,6 +778,10 @@ impl Renderer {
                 s.spawn(|| {
                     stack::Painter::new(d, &uniform, format, has_shapes, bars_buffer, has_particles)
                 })
+            });
+            let scene = p.scene.as_ref().zip(background).map(|(source, background)| {
+                let uniform = &uniform;
+                s.spawn(move || scene::Scene::new(d, uniform, source, &p.root, background))
             });
             let warp = warp_code(p);
             let indexed = p.milk_fx.is_some() || p.milk_warp.is_some();
@@ -859,6 +868,7 @@ impl Renderer {
                 done(effects).transpose()?,
                 done(media).transpose()?,
                 done(foreground).transpose()?,
+                done(scene).transpose()?,
             ))
         });
         // Always closed, also after an error: it is the host's device.
@@ -873,6 +883,7 @@ impl Renderer {
             effects,
             media,
             foreground,
+            scene,
         ) = made?;
         Ok(Self {
             masks,
@@ -915,6 +926,7 @@ impl Renderer {
             runtime: Runtime::default(),
             pipeline,
             small,
+            scene,
             framed,
             uniform,
             group,
@@ -1081,6 +1093,9 @@ impl Renderer {
                 motion(&f.bass_response),
             ]);
         }
+        if let Some(scene) = &mut self.scene {
+            data[68] = scene.elapsed(time);
+        }
         if let Some(layer) = &mut self.custom {
             layer.update(
                 q,
@@ -1199,6 +1214,10 @@ impl Renderer {
             } else {
                 (self.group.as_ref().unwrap(), 1)
             };
+            if let Some(scene) = &mut self.scene {
+                scene.run(d, q, &mut enc, size);
+                scene.prepare_background(d, &self.pipeline);
+            }
             if let Some(small) = &mut self.small {
                 small.draw(d, &mut enc, size, &self.pipeline, group);
             }
@@ -1213,6 +1232,9 @@ impl Renderer {
             } else {
                 pass.set_pipeline(&self.pipeline);
                 pass.set_bind_group(0, group, &[]);
+                if let Some(made) = self.scene.as_ref().and_then(|s| s.background()) {
+                    pass.set_bind_group(1, made, &[]);
+                }
             }
             if let Some(grid) = &self.grid {
                 grid.draw(&mut pass);
@@ -1984,7 +2006,7 @@ wave_0_per_point1=x=sample;y=t1;r=0;g=1;b=0;
             );
         }
         let render = |feedback| {
-            let p=Preset{coarse:1,aspect:None,nation:false,effects:vec![],ordered:vec![],milk_fx:None,objects:vec![],milk_blur:Default::default(),milk_warp:None,milk_comp:None,pixel_warp:None,root:Default::default(),media:vec![],post:None,foreground:None,particles:vec![],shapes:vec![],order:vec![],waves:vec![],name:"flash".into(),script:toml::from_str::<script::Source>("init = 'counter = 0'\nframe = 'counter = counter + 1'").unwrap().compile().unwrap(),feedback,fragment:"fn visualize(uv:vec2f)->vec3f {return vec3f(select(0.,1.,state(0u)==1. && distance(uv*64.,vec2f(48.,32.))<2.));}".into()};
+            let p=Preset{scene:None,coarse:1,aspect:None,nation:false,effects:vec![],ordered:vec![],milk_fx:None,objects:vec![],milk_blur:Default::default(),milk_warp:None,milk_comp:None,pixel_warp:None,root:Default::default(),media:vec![],post:None,foreground:None,particles:vec![],shapes:vec![],order:vec![],waves:vec![],name:"flash".into(),script:toml::from_str::<script::Source>("init = 'counter = 0'\nframe = 'counter = counter + 1'").unwrap().compile().unwrap(),feedback,fragment:"fn visualize(uv:vec2f)->vec3f {return vec3f(select(0.,1.,state(0u)==1. && distance(uv*64.,vec2f(48.,32.))<2.));}".into()};
             let mut r = pollster::block_on(Renderer::new(&device, format, &p)).unwrap();
             for t in [0., 1. / 60., 2. / 60.] {
                 r.draw(&device, &queue, &view, [64, 64], t, &[0.; 64]);
