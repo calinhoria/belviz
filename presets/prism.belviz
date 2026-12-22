@@ -1,0 +1,77 @@
+name = "Prism"
+version = 1
+fragment = """
+fn visualize(uv:vec2f)->vec3f {
+    let p=(uv-.5)*frame.size/frame.size.y;
+    let r=length(p);
+    let halo=exp(-14.*abs(r-.29));
+    return vec3f(.002,.003,.014)+vec3f(.032,.009,.08)*halo;
+}
+"""
+[script]
+init = "pulse = 0; angle = 0; energy = 0"
+beat = "pulse = 1"
+frame = """
+pulse = pulse * pow(0.012,dt)
+energy = lerp(energy,bass,1-pow(0.001,dt))
+angle = angle + dt*(0.16 + energy*0.55)
+"""
+[feedback]
+decay = 0.88
+zoom = 0.16
+rotation = -0.07
+warp = 0.012
+
+[[shape]]
+type = "circle"
+radius = "0.343 + 0.026*pulse"
+opacity = 0
+outline_width = "1.5 + 2*treble"
+outline_color = ["0.24 + mid",0.48,1]
+outline_opacity = 0.7
+
+[[shape]]
+type = "polygon"
+sides = 6
+radius = "0.32 + 0.022*energy"
+rotation = "angle"
+color = "#4332BC"
+opacity = 0.13
+outline_width = 2
+outline_color = ["0.15+energy",0.35,1]
+
+[[shape]]
+type = "polygon"
+sides = 3
+radius = "0.284 + 0.042*pulse"
+rotation = "-angle"
+color = [0.03,"0.46+mid",1]
+opacity = 0.23
+outline_color = "#54FFEA"
+outline_width = "2+4*energy"
+
+[[shape]]
+type = "polygon"
+sides = 3
+radius = "0.284 + 0.042*pulse"
+rotation = "angle+pi"
+color = [1,0.07,"0.2+treble"]
+opacity = 0.26
+outline_color = [1,"0.18 + mid","0.38 + treble"]
+outline_width = 3
+
+[[shape]]
+type = "circle"
+position = ["0.5+0.12*cos(angle*3)", "0.5+0.18*sin(angle*3)"]
+radius = "0.014+0.013*pulse"
+color = "#FFDC83"
+outline_color = "#FFFFFF"
+outline_width = 1.5
+
+[[waveform]]
+type = "circular"
+radius = "0.079 + 0.02*energy"
+amplitude = 0.034
+rotation = "-angle*2"
+color = "#FFFAE3"
+thickness = 2

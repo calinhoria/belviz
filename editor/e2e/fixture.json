@@ -1,0 +1,3794 @@
+{
+  "schema": {
+    "effects": [
+      {
+        "atmosphere": false,
+        "color": "#FF7A16",
+        "help": "tall curling flames with sparks and thin smoke",
+        "layers": false,
+        "name": "fire",
+        "params": [
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "brightness or amount",
+            "key": "intensity",
+            "kind": "number",
+            "label": "intensity",
+            "max": 4.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "speed of motion",
+            "key": "speed",
+            "kind": "number",
+            "label": "speed",
+            "max": 5.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "size of details",
+            "key": "scale",
+            "kind": "number",
+            "label": "scale",
+            "max": 5.0,
+            "min": 0.20000000298023224,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "blend with what is underneath",
+            "key": "opacity",
+            "kind": "number",
+            "label": "opacity",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.8500000238418579,
+            "group": null,
+            "help": "flame height, 1 = screen height; on components 1 is about a fifth of it",
+            "key": "height",
+            "kind": "number",
+            "label": "height",
+            "max": 2.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "extra height at the left and right (scene only)",
+            "key": "sides",
+            "kind": "number",
+            "label": "sides",
+            "max": 2.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "how much flames curl",
+            "key": "turbulence",
+            "kind": "number",
+            "label": "turbulence",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.0,
+            "group": null,
+            "help": "sideways lean",
+            "key": "wind",
+            "kind": "number",
+            "label": "wind",
+            "max": 2.0,
+            "min": -2.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "number of sparks",
+            "key": "sparks",
+            "kind": "number",
+            "label": "sparks",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "smoke above the flames (scene only)",
+            "key": "smoke",
+            "kind": "number",
+            "label": "smoke",
+            "max": 4.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": "bass",
+            "group": "Audio",
+            "help": "The part of the sound it reacts to",
+            "key": "audio_source",
+            "kind": "choice",
+            "label": "Follows",
+            "options": [
+              "bass",
+              "mid",
+              "treble",
+              "full",
+              "range"
+            ],
+            "when": null
+          },
+          {
+            "default": 20.0,
+            "group": "Audio",
+            "help": "In Hz",
+            "key": "audio_low",
+            "kind": "plain",
+            "label": "From",
+            "max": 19000.0,
+            "min": 20.0,
+            "step": 10.0,
+            "when": [
+              "audio_source",
+              [
+                "range"
+              ]
+            ]
+          },
+          {
+            "default": 20000.0,
+            "group": "Audio",
+            "help": "In Hz",
+            "key": "audio_high",
+            "kind": "plain",
+            "label": "To",
+            "max": 20000.0,
+            "min": 30.0,
+            "step": 10.0,
+            "when": [
+              "audio_source",
+              [
+                "range"
+              ]
+            ]
+          },
+          {
+            "default": "mix",
+            "group": "Audio",
+            "help": "",
+            "key": "audio_channel",
+            "kind": "choice",
+            "label": "Channel",
+            "options": [
+              "mix",
+              "left",
+              "right"
+            ],
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": "Audio",
+            "help": "strength of the reaction to music",
+            "key": "audio",
+            "kind": "number",
+            "label": "strength",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.5,
+            "group": "Audio",
+            "help": "0 follows every hit, 1 moves slowly",
+            "key": "smoothing",
+            "kind": "number",
+            "label": "smoothing",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          }
+        ]
+      },
+      {
+        "atmosphere": true,
+        "color": "#C3D0DE",
+        "help": "billowing smoke around the layers",
+        "layers": false,
+        "name": "smoke",
+        "params": [
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "brightness or amount",
+            "key": "intensity",
+            "kind": "number",
+            "label": "intensity",
+            "max": 4.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "speed of motion",
+            "key": "speed",
+            "kind": "number",
+            "label": "speed",
+            "max": 5.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "size of details",
+            "key": "scale",
+            "kind": "number",
+            "label": "scale",
+            "max": 5.0,
+            "min": 0.20000000298023224,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "blend with what is underneath",
+            "key": "opacity",
+            "kind": "number",
+            "label": "opacity",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "how high it reaches",
+            "key": "height",
+            "kind": "number",
+            "label": "height",
+            "max": 2.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "extra height at the left and right",
+            "key": "sides",
+            "kind": "number",
+            "label": "sides",
+            "max": 2.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "how much it curls",
+            "key": "turbulence",
+            "kind": "number",
+            "label": "turbulence",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.0,
+            "group": null,
+            "help": "sideways drift",
+            "key": "wind",
+            "kind": "number",
+            "label": "wind",
+            "max": 2.0,
+            "min": -2.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.800000011920929,
+            "group": null,
+            "help": "orange light from the right",
+            "key": "warmth",
+            "kind": "number",
+            "label": "warmth",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.4000000059604645,
+            "group": null,
+            "help": "how much passes in front of the layers",
+            "key": "veil",
+            "kind": "number",
+            "label": "veil",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": "bass",
+            "group": "Audio",
+            "help": "The part of the sound it reacts to",
+            "key": "audio_source",
+            "kind": "choice",
+            "label": "Follows",
+            "options": [
+              "bass",
+              "mid",
+              "treble",
+              "full",
+              "range"
+            ],
+            "when": null
+          },
+          {
+            "default": 20.0,
+            "group": "Audio",
+            "help": "In Hz",
+            "key": "audio_low",
+            "kind": "plain",
+            "label": "From",
+            "max": 19000.0,
+            "min": 20.0,
+            "step": 10.0,
+            "when": [
+              "audio_source",
+              [
+                "range"
+              ]
+            ]
+          },
+          {
+            "default": 20000.0,
+            "group": "Audio",
+            "help": "In Hz",
+            "key": "audio_high",
+            "kind": "plain",
+            "label": "To",
+            "max": 20000.0,
+            "min": 30.0,
+            "step": 10.0,
+            "when": [
+              "audio_source",
+              [
+                "range"
+              ]
+            ]
+          },
+          {
+            "default": "mix",
+            "group": "Audio",
+            "help": "",
+            "key": "audio_channel",
+            "kind": "choice",
+            "label": "Channel",
+            "options": [
+              "mix",
+              "left",
+              "right"
+            ],
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": "Audio",
+            "help": "strength of the reaction to music",
+            "key": "audio",
+            "kind": "number",
+            "label": "strength",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.5,
+            "group": "Audio",
+            "help": "0 follows every hit, 1 moves slowly",
+            "key": "smoothing",
+            "kind": "number",
+            "label": "smoothing",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          }
+        ]
+      },
+      {
+        "atmosphere": true,
+        "color": "#A9C4E0",
+        "help": "falling rain that splashes on the layers",
+        "layers": false,
+        "name": "rain",
+        "params": [
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "brightness or amount",
+            "key": "intensity",
+            "kind": "number",
+            "label": "intensity",
+            "max": 4.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "speed of motion",
+            "key": "speed",
+            "kind": "number",
+            "label": "speed",
+            "max": 5.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "size of details",
+            "key": "scale",
+            "kind": "number",
+            "label": "scale",
+            "max": 5.0,
+            "min": 0.20000000298023224,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "blend with what is underneath",
+            "key": "opacity",
+            "kind": "number",
+            "label": "opacity",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "how much it rains",
+            "key": "drops",
+            "kind": "number",
+            "label": "drops",
+            "max": 2.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.0,
+            "group": null,
+            "help": "sideways drift",
+            "key": "wind",
+            "kind": "number",
+            "label": "wind",
+            "max": 2.0,
+            "min": -2.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "how many drops splash on the layers",
+            "key": "splash",
+            "kind": "number",
+            "label": "splash",
+            "max": 2.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "size of the splashed droplets",
+            "key": "splash_size",
+            "kind": "number",
+            "label": "splash_size",
+            "max": 5.0,
+            "min": 0.30000001192092896,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "how high they jump",
+            "key": "splash_height",
+            "kind": "number",
+            "label": "splash_height",
+            "max": 4.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "how far they fly sideways",
+            "key": "splash_spread",
+            "kind": "number",
+            "label": "splash_spread",
+            "max": 4.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 4.0,
+            "group": null,
+            "help": "droplets in one splash",
+            "key": "splash_drops",
+            "kind": "number",
+            "label": "splash_drops",
+            "max": 10.0,
+            "min": 1.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "brightness of the splashes",
+            "key": "splash_light",
+            "kind": "number",
+            "label": "splash_light",
+            "max": 4.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.6000000238418579,
+            "group": null,
+            "help": "fine spray in the air",
+            "key": "fog",
+            "kind": "number",
+            "label": "fog",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "city lights far behind",
+            "key": "lights",
+            "kind": "number",
+            "label": "lights",
+            "max": 2.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": "bass",
+            "group": "Audio",
+            "help": "The part of the sound it reacts to",
+            "key": "audio_source",
+            "kind": "choice",
+            "label": "Follows",
+            "options": [
+              "bass",
+              "mid",
+              "treble",
+              "full",
+              "range"
+            ],
+            "when": null
+          },
+          {
+            "default": 20.0,
+            "group": "Audio",
+            "help": "In Hz",
+            "key": "audio_low",
+            "kind": "plain",
+            "label": "From",
+            "max": 19000.0,
+            "min": 20.0,
+            "step": 10.0,
+            "when": [
+              "audio_source",
+              [
+                "range"
+              ]
+            ]
+          },
+          {
+            "default": 20000.0,
+            "group": "Audio",
+            "help": "In Hz",
+            "key": "audio_high",
+            "kind": "plain",
+            "label": "To",
+            "max": 20000.0,
+            "min": 30.0,
+            "step": 10.0,
+            "when": [
+              "audio_source",
+              [
+                "range"
+              ]
+            ]
+          },
+          {
+            "default": "mix",
+            "group": "Audio",
+            "help": "",
+            "key": "audio_channel",
+            "kind": "choice",
+            "label": "Channel",
+            "options": [
+              "mix",
+              "left",
+              "right"
+            ],
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": "Audio",
+            "help": "strength of the reaction to music",
+            "key": "audio",
+            "kind": "number",
+            "label": "strength",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.5,
+            "group": "Audio",
+            "help": "0 follows every hit, 1 moves slowly",
+            "key": "smoothing",
+            "kind": "number",
+            "label": "smoothing",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          }
+        ]
+      },
+      {
+        "atmosphere": false,
+        "color": "#A9C4E0",
+        "help": "a wet window in front of a layer, with drops running down",
+        "layers": true,
+        "name": "window_rain",
+        "params": [
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "brightness or amount",
+            "key": "intensity",
+            "kind": "number",
+            "label": "intensity",
+            "max": 4.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "speed of motion",
+            "key": "speed",
+            "kind": "number",
+            "label": "speed",
+            "max": 5.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "size of details",
+            "key": "scale",
+            "kind": "number",
+            "label": "scale",
+            "max": 5.0,
+            "min": 0.20000000298023224,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "blend with what is underneath",
+            "key": "opacity",
+            "kind": "number",
+            "label": "opacity",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "drops on the glass",
+            "key": "drops",
+            "kind": "number",
+            "label": "drops",
+            "max": 2.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.4000000059604645,
+            "group": null,
+            "help": "mist on the glass, wiped off by running drops",
+            "key": "fog",
+            "kind": "number",
+            "label": "fog",
+            "max": 2.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "strength of the highlights",
+            "key": "shine",
+            "kind": "number",
+            "label": "shine",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": "bass",
+            "group": "Audio",
+            "help": "The part of the sound it reacts to",
+            "key": "audio_source",
+            "kind": "choice",
+            "label": "Follows",
+            "options": [
+              "bass",
+              "mid",
+              "treble",
+              "full",
+              "range"
+            ],
+            "when": null
+          },
+          {
+            "default": 20.0,
+            "group": "Audio",
+            "help": "In Hz",
+            "key": "audio_low",
+            "kind": "plain",
+            "label": "From",
+            "max": 19000.0,
+            "min": 20.0,
+            "step": 10.0,
+            "when": [
+              "audio_source",
+              [
+                "range"
+              ]
+            ]
+          },
+          {
+            "default": 20000.0,
+            "group": "Audio",
+            "help": "In Hz",
+            "key": "audio_high",
+            "kind": "plain",
+            "label": "To",
+            "max": 20000.0,
+            "min": 30.0,
+            "step": 10.0,
+            "when": [
+              "audio_source",
+              [
+                "range"
+              ]
+            ]
+          },
+          {
+            "default": "mix",
+            "group": "Audio",
+            "help": "",
+            "key": "audio_channel",
+            "kind": "choice",
+            "label": "Channel",
+            "options": [
+              "mix",
+              "left",
+              "right"
+            ],
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": "Audio",
+            "help": "strength of the reaction to music",
+            "key": "audio",
+            "kind": "number",
+            "label": "strength",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.5,
+            "group": "Audio",
+            "help": "0 follows every hit, 1 moves slowly",
+            "key": "smoothing",
+            "kind": "number",
+            "label": "smoothing",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          }
+        ]
+      },
+      {
+        "atmosphere": true,
+        "color": "#EAF3FF",
+        "help": "falling snow that settles on the layers",
+        "layers": false,
+        "name": "snow",
+        "params": [
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "brightness or amount",
+            "key": "intensity",
+            "kind": "number",
+            "label": "intensity",
+            "max": 4.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "speed of motion",
+            "key": "speed",
+            "kind": "number",
+            "label": "speed",
+            "max": 5.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "size of details",
+            "key": "scale",
+            "kind": "number",
+            "label": "scale",
+            "max": 5.0,
+            "min": 0.20000000298023224,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "blend with what is underneath",
+            "key": "opacity",
+            "kind": "number",
+            "label": "opacity",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "how many are falling",
+            "key": "flakes",
+            "kind": "number",
+            "label": "flakes",
+            "max": 2.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.0,
+            "group": null,
+            "help": "flakes sharp enough to show their pattern",
+            "key": "crystals",
+            "kind": "number",
+            "label": "crystals",
+            "max": 2.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.0,
+            "group": null,
+            "help": "sideways drift",
+            "key": "wind",
+            "kind": "number",
+            "label": "wind",
+            "max": 2.0,
+            "min": -2.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "snow lying on the layers",
+            "key": "depth",
+            "kind": "number",
+            "label": "depth",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "drifts along the bottom",
+            "key": "ground",
+            "kind": "number",
+            "label": "ground",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.30000001192092896,
+            "group": null,
+            "help": "ice on the edges of the layers",
+            "key": "frost",
+            "kind": "number",
+            "label": "frost",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "glittering crystals in the snow",
+            "key": "sparkle",
+            "kind": "number",
+            "label": "sparkle",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": "bass",
+            "group": "Audio",
+            "help": "The part of the sound it reacts to",
+            "key": "audio_source",
+            "kind": "choice",
+            "label": "Follows",
+            "options": [
+              "bass",
+              "mid",
+              "treble",
+              "full",
+              "range"
+            ],
+            "when": null
+          },
+          {
+            "default": 20.0,
+            "group": "Audio",
+            "help": "In Hz",
+            "key": "audio_low",
+            "kind": "plain",
+            "label": "From",
+            "max": 19000.0,
+            "min": 20.0,
+            "step": 10.0,
+            "when": [
+              "audio_source",
+              [
+                "range"
+              ]
+            ]
+          },
+          {
+            "default": 20000.0,
+            "group": "Audio",
+            "help": "In Hz",
+            "key": "audio_high",
+            "kind": "plain",
+            "label": "To",
+            "max": 20000.0,
+            "min": 30.0,
+            "step": 10.0,
+            "when": [
+              "audio_source",
+              [
+                "range"
+              ]
+            ]
+          },
+          {
+            "default": "mix",
+            "group": "Audio",
+            "help": "",
+            "key": "audio_channel",
+            "kind": "choice",
+            "label": "Channel",
+            "options": [
+              "mix",
+              "left",
+              "right"
+            ],
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": "Audio",
+            "help": "strength of the reaction to music",
+            "key": "audio",
+            "kind": "number",
+            "label": "strength",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.5,
+            "group": "Audio",
+            "help": "0 follows every hit, 1 moves slowly",
+            "key": "smoothing",
+            "kind": "number",
+            "label": "smoothing",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          }
+        ]
+      },
+      {
+        "atmosphere": false,
+        "color": "#159FC4",
+        "help": "under the sea with sun rays; components are filled with water",
+        "layers": false,
+        "name": "water",
+        "params": [
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "brightness or amount",
+            "key": "intensity",
+            "kind": "number",
+            "label": "intensity",
+            "max": 4.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "speed of motion",
+            "key": "speed",
+            "kind": "number",
+            "label": "speed",
+            "max": 5.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "size of details",
+            "key": "scale",
+            "kind": "number",
+            "label": "scale",
+            "max": 5.0,
+            "min": 0.20000000298023224,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "blend with what is underneath",
+            "key": "opacity",
+            "kind": "number",
+            "label": "opacity",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.4000000059604645,
+            "group": null,
+            "help": "width of the rounded edge",
+            "key": "bevel",
+            "kind": "number",
+            "label": "bevel",
+            "max": 2.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.75,
+            "group": null,
+            "help": "how full the component is; try 0.4+0.5*bass",
+            "key": "fill",
+            "kind": "number",
+            "label": "fill",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "strength of the waves",
+            "key": "waves",
+            "kind": "number",
+            "label": "waves",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "bright lines of gathered light",
+            "key": "caustics",
+            "kind": "number",
+            "label": "caustics",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "sun rays (scene only)",
+            "key": "rays",
+            "kind": "number",
+            "label": "rays",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.8999999761581421,
+            "group": null,
+            "help": "how much water lies in front of the background (scene only)",
+            "key": "depth",
+            "kind": "number",
+            "label": "depth",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "rising bubbles",
+            "key": "bubbles",
+            "kind": "number",
+            "label": "bubbles",
+            "max": 2.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "strength of the highlights",
+            "key": "shine",
+            "kind": "number",
+            "label": "shine",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.6000000238418579,
+            "group": null,
+            "help": "how much of the component shows in the water",
+            "key": "own_color",
+            "kind": "number",
+            "label": "own_color",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": "bass",
+            "group": "Audio",
+            "help": "The part of the sound it reacts to",
+            "key": "audio_source",
+            "kind": "choice",
+            "label": "Follows",
+            "options": [
+              "bass",
+              "mid",
+              "treble",
+              "full",
+              "range"
+            ],
+            "when": null
+          },
+          {
+            "default": 20.0,
+            "group": "Audio",
+            "help": "In Hz",
+            "key": "audio_low",
+            "kind": "plain",
+            "label": "From",
+            "max": 19000.0,
+            "min": 20.0,
+            "step": 10.0,
+            "when": [
+              "audio_source",
+              [
+                "range"
+              ]
+            ]
+          },
+          {
+            "default": 20000.0,
+            "group": "Audio",
+            "help": "In Hz",
+            "key": "audio_high",
+            "kind": "plain",
+            "label": "To",
+            "max": 20000.0,
+            "min": 30.0,
+            "step": 10.0,
+            "when": [
+              "audio_source",
+              [
+                "range"
+              ]
+            ]
+          },
+          {
+            "default": "mix",
+            "group": "Audio",
+            "help": "",
+            "key": "audio_channel",
+            "kind": "choice",
+            "label": "Channel",
+            "options": [
+              "mix",
+              "left",
+              "right"
+            ],
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": "Audio",
+            "help": "strength of the reaction to music",
+            "key": "audio",
+            "kind": "number",
+            "label": "strength",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.5,
+            "group": "Audio",
+            "help": "0 follows every hit, 1 moves slowly",
+            "key": "smoothing",
+            "kind": "number",
+            "label": "smoothing",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          }
+        ]
+      },
+      {
+        "atmosphere": false,
+        "color": "#DDF3FF",
+        "help": "a material: clear, bending what is behind it, with bright edges",
+        "layers": false,
+        "name": "glass",
+        "params": [
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "brightness or amount",
+            "key": "intensity",
+            "kind": "number",
+            "label": "intensity",
+            "max": 4.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "speed of motion",
+            "key": "speed",
+            "kind": "number",
+            "label": "speed",
+            "max": 5.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "size of details",
+            "key": "scale",
+            "kind": "number",
+            "label": "scale",
+            "max": 5.0,
+            "min": 0.20000000298023224,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "blend with what is underneath",
+            "key": "opacity",
+            "kind": "number",
+            "label": "opacity",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.4000000059604645,
+            "group": null,
+            "help": "width of the rounded edge",
+            "key": "bevel",
+            "kind": "number",
+            "label": "bevel",
+            "max": 2.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "how much it bends the picture",
+            "key": "refraction",
+            "kind": "number",
+            "label": "refraction",
+            "max": 4.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.5,
+            "group": null,
+            "help": "rainbow fringes near the edges",
+            "key": "dispersion",
+            "kind": "number",
+            "label": "dispersion",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.0,
+            "group": null,
+            "help": "blurs what is seen through it",
+            "key": "frost",
+            "kind": "number",
+            "label": "frost",
+            "max": 2.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.0,
+            "group": null,
+            "help": "how solid the component stays; raise it for readable text and covers",
+            "key": "fill",
+            "kind": "number",
+            "label": "fill",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.30000001192092896,
+            "group": null,
+            "help": "uneven surface",
+            "key": "ripples",
+            "kind": "number",
+            "label": "ripples",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "strength of the highlights",
+            "key": "shine",
+            "kind": "number",
+            "label": "shine",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.25,
+            "group": null,
+            "help": "how strongly the color tints it",
+            "key": "color_amount",
+            "kind": "number",
+            "label": "color_amount",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.6000000238418579,
+            "group": null,
+            "help": "how much of the component's own color stays",
+            "key": "own_color",
+            "kind": "number",
+            "label": "own_color",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": "bass",
+            "group": "Audio",
+            "help": "The part of the sound it reacts to",
+            "key": "audio_source",
+            "kind": "choice",
+            "label": "Follows",
+            "options": [
+              "bass",
+              "mid",
+              "treble",
+              "full",
+              "range"
+            ],
+            "when": null
+          },
+          {
+            "default": 20.0,
+            "group": "Audio",
+            "help": "In Hz",
+            "key": "audio_low",
+            "kind": "plain",
+            "label": "From",
+            "max": 19000.0,
+            "min": 20.0,
+            "step": 10.0,
+            "when": [
+              "audio_source",
+              [
+                "range"
+              ]
+            ]
+          },
+          {
+            "default": 20000.0,
+            "group": "Audio",
+            "help": "In Hz",
+            "key": "audio_high",
+            "kind": "plain",
+            "label": "To",
+            "max": 20000.0,
+            "min": 30.0,
+            "step": 10.0,
+            "when": [
+              "audio_source",
+              [
+                "range"
+              ]
+            ]
+          },
+          {
+            "default": "mix",
+            "group": "Audio",
+            "help": "",
+            "key": "audio_channel",
+            "kind": "choice",
+            "label": "Channel",
+            "options": [
+              "mix",
+              "left",
+              "right"
+            ],
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": "Audio",
+            "help": "strength of the reaction to music",
+            "key": "audio",
+            "kind": "number",
+            "label": "strength",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.5,
+            "group": "Audio",
+            "help": "0 follows every hit, 1 moves slowly",
+            "key": "smoothing",
+            "kind": "number",
+            "label": "smoothing",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          }
+        ]
+      },
+      {
+        "atmosphere": false,
+        "color": "#C9CED6",
+        "help": "a material: brushed or polished metal in a photo studio",
+        "layers": false,
+        "name": "metal",
+        "params": [
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "brightness or amount",
+            "key": "intensity",
+            "kind": "number",
+            "label": "intensity",
+            "max": 4.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "speed of motion",
+            "key": "speed",
+            "kind": "number",
+            "label": "speed",
+            "max": 5.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "size of details",
+            "key": "scale",
+            "kind": "number",
+            "label": "scale",
+            "max": 5.0,
+            "min": 0.20000000298023224,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "blend with what is underneath",
+            "key": "opacity",
+            "kind": "number",
+            "label": "opacity",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.4000000059604645,
+            "group": null,
+            "help": "width of the rounded edge",
+            "key": "bevel",
+            "kind": "number",
+            "label": "bevel",
+            "max": 2.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "scratches running one way; 0 is polished like a mirror",
+            "key": "brushed",
+            "kind": "number",
+            "label": "brushed",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.20000000298023224,
+            "group": null,
+            "help": "0 reflects sharply, 1 is matte",
+            "key": "roughness",
+            "kind": "number",
+            "label": "roughness",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "strength of the highlights",
+            "key": "shine",
+            "kind": "number",
+            "label": "shine",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.0,
+            "group": null,
+            "help": "turns the grain on flat components, in radians; 1.57 is upright",
+            "key": "direction",
+            "kind": "number",
+            "label": "direction",
+            "max": 3.1500000953674316,
+            "min": -3.1500000953674316,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.25,
+            "group": null,
+            "help": "how much of the component's own color stays",
+            "key": "own_color",
+            "kind": "number",
+            "label": "own_color",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": "bass",
+            "group": "Audio",
+            "help": "The part of the sound it reacts to",
+            "key": "audio_source",
+            "kind": "choice",
+            "label": "Follows",
+            "options": [
+              "bass",
+              "mid",
+              "treble",
+              "full",
+              "range"
+            ],
+            "when": null
+          },
+          {
+            "default": 20.0,
+            "group": "Audio",
+            "help": "In Hz",
+            "key": "audio_low",
+            "kind": "plain",
+            "label": "From",
+            "max": 19000.0,
+            "min": 20.0,
+            "step": 10.0,
+            "when": [
+              "audio_source",
+              [
+                "range"
+              ]
+            ]
+          },
+          {
+            "default": 20000.0,
+            "group": "Audio",
+            "help": "In Hz",
+            "key": "audio_high",
+            "kind": "plain",
+            "label": "To",
+            "max": 20000.0,
+            "min": 30.0,
+            "step": 10.0,
+            "when": [
+              "audio_source",
+              [
+                "range"
+              ]
+            ]
+          },
+          {
+            "default": "mix",
+            "group": "Audio",
+            "help": "",
+            "key": "audio_channel",
+            "kind": "choice",
+            "label": "Channel",
+            "options": [
+              "mix",
+              "left",
+              "right"
+            ],
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": "Audio",
+            "help": "strength of the reaction to music",
+            "key": "audio",
+            "kind": "number",
+            "label": "strength",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.5,
+            "group": "Audio",
+            "help": "0 follows every hit, 1 moves slowly",
+            "key": "smoothing",
+            "kind": "number",
+            "label": "smoothing",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          }
+        ]
+      },
+      {
+        "atmosphere": false,
+        "color": "#FFFFFF",
+        "help": "a material: real timber under a clear varnish",
+        "layers": false,
+        "name": "wood",
+        "params": [
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "brightness or amount",
+            "key": "intensity",
+            "kind": "number",
+            "label": "intensity",
+            "max": 4.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "speed of motion",
+            "key": "speed",
+            "kind": "number",
+            "label": "speed",
+            "max": 5.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "size of details",
+            "key": "scale",
+            "kind": "number",
+            "label": "scale",
+            "max": 5.0,
+            "min": 0.20000000298023224,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "blend with what is underneath",
+            "key": "opacity",
+            "kind": "number",
+            "label": "opacity",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.4000000059604645,
+            "group": null,
+            "help": "width of the rounded edge",
+            "key": "bevel",
+            "kind": "number",
+            "label": "bevel",
+            "max": 2.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.0,
+            "group": null,
+            "help": "0 walnut, 1 mahogany, 2 light oak",
+            "key": "timber",
+            "kind": "number",
+            "label": "timber",
+            "max": 2.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "contrast of the grain",
+            "key": "grain",
+            "kind": "number",
+            "label": "grain",
+            "max": 2.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.699999988079071,
+            "group": null,
+            "help": "0 is matte, 1 is polished",
+            "key": "varnish",
+            "kind": "number",
+            "label": "varnish",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "strength of the highlights",
+            "key": "shine",
+            "kind": "number",
+            "label": "shine",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.0,
+            "group": null,
+            "help": "turns the grain on flat components, in radians; 1.57 is upright",
+            "key": "direction",
+            "kind": "number",
+            "label": "direction",
+            "max": 3.1500000953674316,
+            "min": -3.1500000953674316,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.0,
+            "group": null,
+            "help": "how much of the component's own color stays",
+            "key": "own_color",
+            "kind": "number",
+            "label": "own_color",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": "bass",
+            "group": "Audio",
+            "help": "The part of the sound it reacts to",
+            "key": "audio_source",
+            "kind": "choice",
+            "label": "Follows",
+            "options": [
+              "bass",
+              "mid",
+              "treble",
+              "full",
+              "range"
+            ],
+            "when": null
+          },
+          {
+            "default": 20.0,
+            "group": "Audio",
+            "help": "In Hz",
+            "key": "audio_low",
+            "kind": "plain",
+            "label": "From",
+            "max": 19000.0,
+            "min": 20.0,
+            "step": 10.0,
+            "when": [
+              "audio_source",
+              [
+                "range"
+              ]
+            ]
+          },
+          {
+            "default": 20000.0,
+            "group": "Audio",
+            "help": "In Hz",
+            "key": "audio_high",
+            "kind": "plain",
+            "label": "To",
+            "max": 20000.0,
+            "min": 30.0,
+            "step": 10.0,
+            "when": [
+              "audio_source",
+              [
+                "range"
+              ]
+            ]
+          },
+          {
+            "default": "mix",
+            "group": "Audio",
+            "help": "",
+            "key": "audio_channel",
+            "kind": "choice",
+            "label": "Channel",
+            "options": [
+              "mix",
+              "left",
+              "right"
+            ],
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": "Audio",
+            "help": "strength of the reaction to music",
+            "key": "audio",
+            "kind": "number",
+            "label": "strength",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.5,
+            "group": "Audio",
+            "help": "0 follows every hit, 1 moves slowly",
+            "key": "smoothing",
+            "kind": "number",
+            "label": "smoothing",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          }
+        ]
+      },
+      {
+        "atmosphere": false,
+        "color": "#FF5A14",
+        "help": "a material: burning charcoal with glowing cracks; add fire for flames",
+        "layers": false,
+        "name": "charcoal",
+        "params": [
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "brightness or amount",
+            "key": "intensity",
+            "kind": "number",
+            "label": "intensity",
+            "max": 4.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "speed of motion",
+            "key": "speed",
+            "kind": "number",
+            "label": "speed",
+            "max": 5.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "size of details",
+            "key": "scale",
+            "kind": "number",
+            "label": "scale",
+            "max": 5.0,
+            "min": 0.20000000298023224,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "blend with what is underneath",
+            "key": "opacity",
+            "kind": "number",
+            "label": "opacity",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.4000000059604645,
+            "group": null,
+            "help": "width of the rounded edge",
+            "key": "bevel",
+            "kind": "number",
+            "label": "bevel",
+            "max": 2.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "how hot the embers are",
+            "key": "heat",
+            "kind": "number",
+            "label": "heat",
+            "max": 2.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": null,
+            "help": "width of the glowing cracks",
+            "key": "cracks",
+            "kind": "number",
+            "label": "cracks",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.5,
+            "group": null,
+            "help": "white ash on top",
+            "key": "ash",
+            "kind": "number",
+            "label": "ash",
+            "max": 1.5,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.0,
+            "group": null,
+            "help": "turns the grain on flat components, in radians; 1.57 is upright",
+            "key": "direction",
+            "kind": "number",
+            "label": "direction",
+            "max": 3.1500000953674316,
+            "min": -3.1500000953674316,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.0,
+            "group": null,
+            "help": "how much of the component's own color stays",
+            "key": "own_color",
+            "kind": "number",
+            "label": "own_color",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": "bass",
+            "group": "Audio",
+            "help": "The part of the sound it reacts to",
+            "key": "audio_source",
+            "kind": "choice",
+            "label": "Follows",
+            "options": [
+              "bass",
+              "mid",
+              "treble",
+              "full",
+              "range"
+            ],
+            "when": null
+          },
+          {
+            "default": 20.0,
+            "group": "Audio",
+            "help": "In Hz",
+            "key": "audio_low",
+            "kind": "plain",
+            "label": "From",
+            "max": 19000.0,
+            "min": 20.0,
+            "step": 10.0,
+            "when": [
+              "audio_source",
+              [
+                "range"
+              ]
+            ]
+          },
+          {
+            "default": 20000.0,
+            "group": "Audio",
+            "help": "In Hz",
+            "key": "audio_high",
+            "kind": "plain",
+            "label": "To",
+            "max": 20000.0,
+            "min": 30.0,
+            "step": 10.0,
+            "when": [
+              "audio_source",
+              [
+                "range"
+              ]
+            ]
+          },
+          {
+            "default": "mix",
+            "group": "Audio",
+            "help": "",
+            "key": "audio_channel",
+            "kind": "choice",
+            "label": "Channel",
+            "options": [
+              "mix",
+              "left",
+              "right"
+            ],
+            "when": null
+          },
+          {
+            "default": 1.0,
+            "group": "Audio",
+            "help": "strength of the reaction to music",
+            "key": "audio",
+            "kind": "number",
+            "label": "strength",
+            "max": 3.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          },
+          {
+            "default": 0.5,
+            "group": "Audio",
+            "help": "0 follows every hit, 1 moves slowly",
+            "key": "smoothing",
+            "kind": "number",
+            "label": "smoothing",
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.009999999776482582,
+            "when": null
+          }
+        ]
+      }
+    ],
+    "lists": {
+      "image": [
+        {
+          "group": null,
+          "help": "Effects use it to find this component",
+          "insert": [],
+          "key": "id",
+          "kind": "text",
+          "label": "Name",
+          "placeholder": "none",
+          "when": null
+        },
+        {
+          "accept": "image",
+          "group": null,
+          "help": "",
+          "key": "source",
+          "kind": "file",
+          "label": "Image",
+          "special": [
+            "${track.cover}"
+          ],
+          "when": null
+        },
+        {
+          "accept": "image",
+          "group": null,
+          "help": "Shown when the song has no cover",
+          "key": "fallback",
+          "kind": "file",
+          "label": "Fallback",
+          "special": [],
+          "when": null
+        },
+        {
+          "default": [
+            0.5,
+            0.5
+          ],
+          "group": null,
+          "help": "0, 0 is the top left and 1, 1 the bottom right",
+          "key": "position",
+          "kind": "point",
+          "label": "Position",
+          "when": null
+        },
+        {
+          "default": 0.25,
+          "group": null,
+          "help": "Height as a part of the screen height",
+          "key": "size",
+          "kind": "number",
+          "label": "Size",
+          "max": 1.5,
+          "min": 0.009999999776482582,
+          "step": 0.004999999888241291,
+          "when": null
+        },
+        {
+          "default": null,
+          "group": null,
+          "help": "Width divided by height; crops the image. 1 is a square, empty shows all of it",
+          "key": "aspect",
+          "kind": "plain",
+          "label": "Shape",
+          "max": 10.0,
+          "min": 0.10000000149011612,
+          "step": 0.05000000074505806,
+          "when": null
+        },
+        {
+          "default": 0.0,
+          "group": null,
+          "help": "0 is square, 1 fully round",
+          "key": "corner_radius",
+          "kind": "number",
+          "label": "Border radius",
+          "max": 1.0,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "default": 1.0,
+          "group": null,
+          "help": "Multiplies the size; try 1+0.05*bass",
+          "key": "scale",
+          "kind": "number",
+          "label": "Scale",
+          "max": 3.0,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "default": 0.0,
+          "group": null,
+          "help": "In radians, clockwise",
+          "key": "rotation",
+          "kind": "number",
+          "label": "Rotation",
+          "max": 3.1415927410125732,
+          "min": -3.1415927410125732,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "default": 1.0,
+          "group": null,
+          "help": "",
+          "key": "opacity",
+          "kind": "number",
+          "label": "Opacity",
+          "max": 1.0,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "channels": false,
+          "default": "#FFFFFF",
+          "group": null,
+          "help": "",
+          "key": "color",
+          "kind": "color",
+          "label": "Tint",
+          "when": null
+        },
+        {
+          "default": "center",
+          "group": null,
+          "help": "The edge that stays in place when the text or size changes",
+          "key": "align",
+          "kind": "choice",
+          "label": "Align",
+          "options": [
+            "left",
+            "center",
+            "right"
+          ],
+          "when": null
+        },
+        {
+          "default": 1.0,
+          "group": null,
+          "help": "Part of the screen width it may fill",
+          "key": "max_width",
+          "kind": "number",
+          "label": "Max width",
+          "max": 1.0,
+          "min": 0.05000000074505806,
+          "step": 0.009999999776482582,
+          "when": null
+        }
+      ],
+      "particles": [
+        {
+          "group": null,
+          "help": "Effects use it to find this component",
+          "insert": [],
+          "key": "id",
+          "kind": "text",
+          "label": "Name",
+          "placeholder": "none",
+          "when": null
+        },
+        {
+          "default": 1024.0,
+          "group": null,
+          "help": "Particles alive at once",
+          "key": "count",
+          "kind": "plain",
+          "label": "Maximum",
+          "max": 65536.0,
+          "min": 1.0,
+          "step": 1.0,
+          "when": null
+        },
+        {
+          "default": [
+            0.5,
+            0.5
+          ],
+          "group": null,
+          "help": "0, 0 is the top left and 1, 1 the bottom right",
+          "key": "position",
+          "kind": "point",
+          "label": "Position",
+          "when": null
+        },
+        {
+          "default": 100.0,
+          "group": null,
+          "help": "New particles per second",
+          "key": "rate",
+          "kind": "number",
+          "label": "Rate",
+          "max": 2000.0,
+          "min": 0.0,
+          "step": 1.0,
+          "when": null
+        },
+        {
+          "default": 128.0,
+          "group": null,
+          "help": "New particles on each beat",
+          "key": "burst",
+          "kind": "number",
+          "label": "Burst",
+          "max": 2000.0,
+          "min": 0.0,
+          "step": 1.0,
+          "when": null
+        },
+        {
+          "default": 0.3499999940395355,
+          "group": null,
+          "help": "Screen heights per second",
+          "key": "speed",
+          "kind": "number",
+          "label": "Speed",
+          "max": 3.0,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "default": 0.0,
+          "group": null,
+          "help": "In radians",
+          "key": "direction",
+          "kind": "number",
+          "label": "Direction",
+          "max": 3.1415927410125732,
+          "min": -3.1415927410125732,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "default": 6.2831854820251465,
+          "group": null,
+          "help": "Angle they leave in, in radians",
+          "key": "spread",
+          "kind": "number",
+          "label": "Spread",
+          "max": 6.2831854820251465,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "default": 0.20000000298023224,
+          "group": null,
+          "help": "Negative values rise",
+          "key": "gravity",
+          "kind": "number",
+          "label": "Gravity",
+          "max": 2.0,
+          "min": -2.0,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "default": 0.10000000149011612,
+          "group": null,
+          "help": "",
+          "key": "turbulence",
+          "kind": "number",
+          "label": "Turbulence",
+          "max": 3.0,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "default": 1.5,
+          "group": null,
+          "help": "In seconds",
+          "key": "lifetime",
+          "kind": "number",
+          "label": "Lifetime",
+          "max": 10.0,
+          "min": 0.05000000074505806,
+          "step": 0.05000000074505806,
+          "when": null
+        },
+        {
+          "default": 2.0,
+          "group": null,
+          "help": "In pixels",
+          "key": "size",
+          "kind": "number",
+          "label": "Size",
+          "max": 40.0,
+          "min": 0.20000000298023224,
+          "step": 0.10000000149011612,
+          "when": null
+        },
+        {
+          "default": 0.05999999865889549,
+          "group": null,
+          "help": "",
+          "key": "trail",
+          "kind": "number",
+          "label": "Trail",
+          "max": 0.5,
+          "min": 0.0,
+          "step": 0.004999999888241291,
+          "when": null
+        },
+        {
+          "default": 1.0,
+          "group": null,
+          "help": "",
+          "key": "brightness",
+          "kind": "number",
+          "label": "Brightness",
+          "max": 4.0,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "channels": false,
+          "default": "#FFF7C6",
+          "group": null,
+          "help": "",
+          "key": "color",
+          "kind": "color",
+          "label": "Start color",
+          "when": null
+        },
+        {
+          "channels": false,
+          "default": "#FF5070",
+          "group": null,
+          "help": "",
+          "key": "end_color",
+          "kind": "color",
+          "label": "End color",
+          "when": null
+        }
+      ],
+      "shape": [
+        {
+          "group": null,
+          "help": "Effects use it to find this component",
+          "insert": [],
+          "key": "id",
+          "kind": "text",
+          "label": "Name",
+          "placeholder": "none",
+          "when": null
+        },
+        {
+          "default": "circle",
+          "group": null,
+          "help": "",
+          "key": "type",
+          "kind": "choice",
+          "label": "Type",
+          "options": [
+            "circle",
+            "polygon",
+            "sphere",
+            "cube",
+            "prism",
+            "pyramid"
+          ],
+          "when": null
+        },
+        {
+          "default": 6.0,
+          "group": null,
+          "help": "",
+          "key": "sides",
+          "kind": "plain",
+          "label": "Sides",
+          "max": 128.0,
+          "min": 3.0,
+          "step": 1.0,
+          "when": [
+            "type",
+            [
+              "polygon"
+            ]
+          ]
+        },
+        {
+          "default": 3.0,
+          "group": null,
+          "help": "",
+          "key": "sides",
+          "kind": "plain",
+          "label": "Sides",
+          "max": 12.0,
+          "min": 3.0,
+          "step": 1.0,
+          "when": [
+            "type",
+            [
+              "prism"
+            ]
+          ]
+        },
+        {
+          "default": 4.0,
+          "group": null,
+          "help": "",
+          "key": "sides",
+          "kind": "plain",
+          "label": "Sides",
+          "max": 12.0,
+          "min": 3.0,
+          "step": 1.0,
+          "when": [
+            "type",
+            [
+              "pyramid"
+            ]
+          ]
+        },
+        {
+          "default": [
+            0.5,
+            0.5
+          ],
+          "group": null,
+          "help": "0, 0 is the top left and 1, 1 the bottom right",
+          "key": "position",
+          "kind": "point",
+          "label": "Position",
+          "when": null
+        },
+        {
+          "default": 0.20000000298023224,
+          "group": null,
+          "help": "Part of the screen height",
+          "key": "radius",
+          "kind": "number",
+          "label": "Radius",
+          "max": 1.0,
+          "min": 0.0,
+          "step": 0.004999999888241291,
+          "when": null
+        },
+        {
+          "default": 0.0,
+          "group": null,
+          "help": "In radians, clockwise",
+          "key": "rotation",
+          "kind": "number",
+          "label": "Rotation",
+          "max": 3.1415927410125732,
+          "min": -3.1415927410125732,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "default": 0.44999998807907104,
+          "group": null,
+          "help": "Leaning towards you, in radians",
+          "key": "tilt",
+          "kind": "number",
+          "label": "Tilt",
+          "max": 3.1415927410125732,
+          "min": -3.1415927410125732,
+          "step": 0.009999999776482582,
+          "when": [
+            "type",
+            [
+              "sphere",
+              "cube",
+              "prism",
+              "pyramid"
+            ]
+          ]
+        },
+        {
+          "default": 0.6000000238418579,
+          "group": null,
+          "help": "Turning around itself, in radians; try time*0.5",
+          "key": "spin",
+          "kind": "number",
+          "label": "Spin",
+          "max": 3.1415927410125732,
+          "min": -3.1415927410125732,
+          "step": 0.009999999776482582,
+          "when": [
+            "type",
+            [
+              "sphere",
+              "cube",
+              "prism",
+              "pyramid"
+            ]
+          ]
+        },
+        {
+          "channels": true,
+          "default": "#FFFFFF",
+          "group": null,
+          "help": "",
+          "key": "color",
+          "kind": "color",
+          "label": "Fill",
+          "when": null
+        },
+        {
+          "default": 1.0,
+          "group": null,
+          "help": "",
+          "key": "opacity",
+          "kind": "number",
+          "label": "Opacity",
+          "max": 1.0,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "channels": true,
+          "default": "#FFFFFF",
+          "group": null,
+          "help": "",
+          "key": "outline_color",
+          "kind": "color",
+          "label": "Outline",
+          "when": null
+        },
+        {
+          "default": 0.0,
+          "group": null,
+          "help": "In pixels",
+          "key": "outline_width",
+          "kind": "number",
+          "label": "Outline width",
+          "max": 40.0,
+          "min": 0.0,
+          "step": 0.5,
+          "when": null
+        },
+        {
+          "default": 1.0,
+          "group": null,
+          "help": "",
+          "key": "outline_opacity",
+          "kind": "number",
+          "label": "Outline opacity",
+          "max": 1.0,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": null
+        }
+      ],
+      "text": [
+        {
+          "group": null,
+          "help": "Effects use it to find this component",
+          "insert": [],
+          "key": "id",
+          "kind": "text",
+          "label": "Name",
+          "placeholder": "none",
+          "when": null
+        },
+        {
+          "group": null,
+          "help": "",
+          "insert": [
+            "${track.title}",
+            "${track.artist}",
+            "${track.album}",
+            "${track.genre}",
+            "${track.year}",
+            "${track.number}",
+            "${track.position}",
+            "${track.duration}"
+          ],
+          "key": "value",
+          "kind": "text",
+          "label": "Text",
+          "placeholder": "",
+          "when": null
+        },
+        {
+          "group": null,
+          "help": "Shown when the text is empty",
+          "insert": [],
+          "key": "fallback",
+          "kind": "text",
+          "label": "Fallback",
+          "placeholder": "none",
+          "when": null
+        },
+        {
+          "accept": "font",
+          "group": null,
+          "help": "",
+          "key": "font",
+          "kind": "file",
+          "label": "Font",
+          "special": [
+            "sans",
+            "bold"
+          ],
+          "when": null
+        },
+        {
+          "default": [
+            0.5,
+            0.5
+          ],
+          "group": null,
+          "help": "0, 0 is the top left and 1, 1 the bottom right",
+          "key": "position",
+          "kind": "point",
+          "label": "Position",
+          "when": null
+        },
+        {
+          "default": 32.0,
+          "group": null,
+          "help": "In pixels. The largest it gets.",
+          "key": "size",
+          "kind": "number",
+          "label": "Size",
+          "max": 300.0,
+          "min": 4.0,
+          "step": 1.0,
+          "when": null
+        },
+        {
+          "default": null,
+          "group": null,
+          "help": "Text that is too long shrinks to this, then scrolls. Empty is half the size.",
+          "key": "min_size",
+          "kind": "plain",
+          "label": "Smallest size",
+          "max": 300.0,
+          "min": 4.0,
+          "step": 1.0,
+          "when": null
+        },
+        {
+          "default": null,
+          "group": null,
+          "help": "Screen height in pixels at which the size is exact. The text then scales with the screen. Empty keeps it fixed.",
+          "key": "reference_height",
+          "kind": "plain",
+          "label": "Made for",
+          "max": 4320.0,
+          "min": 120.0,
+          "step": 10.0,
+          "when": null
+        },
+        {
+          "default": 1.0,
+          "group": null,
+          "help": "Splits long text between words into at most this many lines of similar length.",
+          "key": "lines",
+          "kind": "plain",
+          "label": "Lines",
+          "max": 6.0,
+          "min": 1.0,
+          "step": 1.0,
+          "when": null
+        },
+        {
+          "default": 1.0,
+          "group": null,
+          "help": "Distance between the lines, when there are several.",
+          "key": "line_height",
+          "kind": "plain",
+          "label": "Line height",
+          "max": 3.0,
+          "min": 0.30000001192092896,
+          "step": 0.05000000074505806,
+          "when": null
+        },
+        {
+          "default": true,
+          "group": null,
+          "help": "Text that does not fit at its smallest size moves through its place. Off makes it smaller instead.",
+          "key": "scroll",
+          "kind": "switch",
+          "label": "Scroll long text",
+          "when": null
+        },
+        {
+          "channels": false,
+          "default": "#FFFFFF",
+          "group": null,
+          "help": "",
+          "key": "color",
+          "kind": "color",
+          "label": "Color",
+          "when": null
+        },
+        {
+          "default": 1.0,
+          "group": null,
+          "help": "Multiplies the size; try 1+0.05*bass",
+          "key": "scale",
+          "kind": "number",
+          "label": "Scale",
+          "max": 3.0,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "default": 0.0,
+          "group": null,
+          "help": "In radians, clockwise",
+          "key": "rotation",
+          "kind": "number",
+          "label": "Rotation",
+          "max": 3.1415927410125732,
+          "min": -3.1415927410125732,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "default": 1.0,
+          "group": null,
+          "help": "",
+          "key": "opacity",
+          "kind": "number",
+          "label": "Opacity",
+          "max": 1.0,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "default": "center",
+          "group": null,
+          "help": "The edge that stays in place when the text or size changes",
+          "key": "align",
+          "kind": "choice",
+          "label": "Align",
+          "options": [
+            "left",
+            "center",
+            "right"
+          ],
+          "when": null
+        },
+        {
+          "default": 1.0,
+          "group": null,
+          "help": "Part of the screen width it may fill",
+          "key": "max_width",
+          "kind": "number",
+          "label": "Max width",
+          "max": 1.0,
+          "min": 0.05000000074505806,
+          "step": 0.009999999776482582,
+          "when": null
+        }
+      ],
+      "waveform": [
+        {
+          "group": null,
+          "help": "Effects use it to find this component",
+          "insert": [],
+          "key": "id",
+          "kind": "text",
+          "label": "Name",
+          "placeholder": "none",
+          "when": null
+        },
+        {
+          "default": "linear",
+          "group": null,
+          "help": "",
+          "key": "type",
+          "kind": "choice",
+          "label": "Type",
+          "options": [
+            "linear",
+            "circular",
+            "spectrum",
+            "ring"
+          ],
+          "when": null
+        },
+        {
+          "default": [
+            0.5,
+            0.5
+          ],
+          "group": null,
+          "help": "0, 0 is the top left and 1, 1 the bottom right",
+          "key": "position",
+          "kind": "point",
+          "label": "Position",
+          "when": null
+        },
+        {
+          "default": 0.15000000596046448,
+          "group": null,
+          "help": "Height of the movement",
+          "key": "amplitude",
+          "kind": "number",
+          "label": "Amplitude",
+          "max": 1.0,
+          "min": 0.0,
+          "step": 0.004999999888241291,
+          "when": null
+        },
+        {
+          "default": 0.8999999761581421,
+          "group": null,
+          "help": "Part of the screen width",
+          "key": "width",
+          "kind": "number",
+          "label": "Width",
+          "max": 1.0,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": [
+            "type",
+            [
+              "linear",
+              "spectrum"
+            ]
+          ]
+        },
+        {
+          "default": 0.25,
+          "group": null,
+          "help": "Part of the screen height",
+          "key": "radius",
+          "kind": "number",
+          "label": "Radius",
+          "max": 1.0,
+          "min": 0.0,
+          "step": 0.004999999888241291,
+          "when": [
+            "type",
+            [
+              "circular",
+              "ring"
+            ]
+          ]
+        },
+        {
+          "default": 0.0,
+          "group": null,
+          "help": "In radians",
+          "key": "rotation",
+          "kind": "number",
+          "label": "Rotation",
+          "max": 3.1415927410125732,
+          "min": -3.1415927410125732,
+          "step": 0.009999999776482582,
+          "when": [
+            "type",
+            [
+              "circular",
+              "ring"
+            ]
+          ]
+        },
+        {
+          "default": 64.0,
+          "group": null,
+          "help": "",
+          "key": "bars",
+          "kind": "plain",
+          "label": "Bars",
+          "max": 256.0,
+          "min": 2.0,
+          "step": 1.0,
+          "when": [
+            "type",
+            [
+              "spectrum",
+              "ring"
+            ]
+          ]
+        },
+        {
+          "default": "up",
+          "group": null,
+          "help": "",
+          "key": "direction",
+          "kind": "choice",
+          "label": "Direction",
+          "options": [
+            "up",
+            "down",
+            "both"
+          ],
+          "when": [
+            "type",
+            [
+              "spectrum",
+              "ring"
+            ]
+          ]
+        },
+        {
+          "default": 2.0,
+          "group": null,
+          "help": "In pixels",
+          "key": "thickness",
+          "kind": "number",
+          "label": "Thickness",
+          "max": 40.0,
+          "min": 0.5,
+          "step": 0.5,
+          "when": null
+        },
+        {
+          "channels": true,
+          "default": "#FFFFFF",
+          "group": null,
+          "help": "",
+          "key": "color",
+          "kind": "color",
+          "label": "Color",
+          "when": null
+        },
+        {
+          "channels": false,
+          "default": "",
+          "group": null,
+          "help": "",
+          "key": "end_color",
+          "kind": "color",
+          "label": "End color",
+          "when": null
+        },
+        {
+          "default": 1.0,
+          "group": null,
+          "help": "",
+          "key": "opacity",
+          "kind": "number",
+          "label": "Opacity",
+          "max": 1.0,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "default": 1.0,
+          "group": null,
+          "help": "0 is square, 1 fully round",
+          "key": "corner_radius",
+          "kind": "number",
+          "label": "Border radius",
+          "max": 1.0,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": [
+            "type",
+            [
+              "spectrum",
+              "ring"
+            ]
+          ]
+        },
+        {
+          "default": 0.0,
+          "group": "Segments and colors",
+          "help": "Pieces in a full bar; 0 draws whole bars",
+          "key": "segments",
+          "kind": "plain",
+          "label": "Segments",
+          "max": 128.0,
+          "min": 0.0,
+          "step": 1.0,
+          "when": [
+            "type",
+            [
+              "spectrum",
+              "ring"
+            ]
+          ]
+        },
+        {
+          "default": 0.25,
+          "group": "Segments and colors",
+          "help": "Part of a segment left empty",
+          "key": "segment_gap",
+          "kind": "number",
+          "label": "Gap",
+          "max": 0.949999988079071,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": [
+            "type",
+            [
+              "spectrum",
+              "ring"
+            ]
+          ]
+        },
+        {
+          "group": "Segments and colors",
+          "help": "Colors from a height on; they win over the horizontal ones",
+          "key": "vertical_stops",
+          "kind": "stops",
+          "label": "Vertical",
+          "when": [
+            "type",
+            [
+              "spectrum",
+              "ring"
+            ]
+          ]
+        },
+        {
+          "group": "Segments and colors",
+          "help": "Colors from a bar on",
+          "key": "horizontal_stops",
+          "kind": "stops",
+          "label": "Horizontal",
+          "when": [
+            "type",
+            [
+              "spectrum",
+              "ring"
+            ]
+          ]
+        },
+        {
+          "default": false,
+          "group": "Segments and colors",
+          "help": "Off keeps clear groups",
+          "key": "blend_stops",
+          "kind": "switch",
+          "label": "Blend colors",
+          "when": [
+            "type",
+            [
+              "spectrum",
+              "ring"
+            ]
+          ]
+        },
+        {
+          "default": false,
+          "group": "Peaks",
+          "help": "Marks that stay at the highest level for a moment",
+          "key": "peaks",
+          "kind": "switch",
+          "label": "Peaks",
+          "when": [
+            "type",
+            [
+              "spectrum",
+              "ring"
+            ]
+          ]
+        },
+        {
+          "default": 0.4000000059604645,
+          "group": "Peaks",
+          "help": "In seconds",
+          "key": "peak_hold",
+          "kind": "number",
+          "label": "Hold",
+          "max": 3.0,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": [
+            "peaks",
+            [
+              "true"
+            ]
+          ]
+        },
+        {
+          "default": 0.6000000238418579,
+          "group": "Peaks",
+          "help": "",
+          "key": "peak_fall",
+          "kind": "number",
+          "label": "Fall speed",
+          "max": 4.0,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": [
+            "peaks",
+            [
+              "true"
+            ]
+          ]
+        },
+        {
+          "default": 4.0,
+          "group": "Peaks",
+          "help": "In pixels; with segments it is one segment",
+          "key": "peak_size",
+          "kind": "number",
+          "label": "Size",
+          "max": 30.0,
+          "min": 0.5,
+          "step": 0.5,
+          "when": [
+            "peaks",
+            [
+              "true"
+            ]
+          ]
+        },
+        {
+          "channels": false,
+          "default": "",
+          "group": "Peaks",
+          "help": "",
+          "key": "peak_color",
+          "kind": "color",
+          "label": "Peak color",
+          "when": [
+            "peaks",
+            [
+              "true"
+            ]
+          ]
+        },
+        {
+          "default": "mix",
+          "group": "Audio",
+          "help": "",
+          "key": "audio_channel",
+          "kind": "choice",
+          "label": "Channel",
+          "options": [
+            "mix",
+            "left",
+            "right"
+          ],
+          "when": null
+        },
+        {
+          "default": 20.0,
+          "group": "Audio",
+          "help": "In Hz",
+          "key": "audio_low",
+          "kind": "plain",
+          "label": "From",
+          "max": 19000.0,
+          "min": 20.0,
+          "step": 10.0,
+          "when": [
+            "type",
+            [
+              "spectrum",
+              "ring"
+            ]
+          ]
+        },
+        {
+          "default": 20000.0,
+          "group": "Audio",
+          "help": "In Hz",
+          "key": "audio_high",
+          "kind": "plain",
+          "label": "To",
+          "max": 20000.0,
+          "min": 30.0,
+          "step": 10.0,
+          "when": [
+            "type",
+            [
+              "spectrum",
+              "ring"
+            ]
+          ]
+        },
+        {
+          "default": 0.0,
+          "group": "Audio",
+          "help": "0 follows every hit, 1 moves slowly",
+          "key": "smoothing",
+          "kind": "number",
+          "label": "Smoothing",
+          "max": 1.0,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": [
+            "type",
+            [
+              "spectrum",
+              "ring"
+            ]
+          ]
+        }
+      ]
+    },
+    "singles": {
+      "feedback": [
+        {
+          "default": 0.8999999761581421,
+          "group": null,
+          "help": "How much of the last picture stays",
+          "key": "decay",
+          "kind": "number",
+          "label": "Decay",
+          "max": 1.0,
+          "min": 0.0,
+          "step": 0.004999999888241291,
+          "when": null
+        },
+        {
+          "default": 0.0,
+          "group": null,
+          "help": "",
+          "key": "zoom",
+          "kind": "number",
+          "label": "Zoom",
+          "max": 2.0,
+          "min": -2.0,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "default": 0.0,
+          "group": null,
+          "help": "",
+          "key": "rotation",
+          "kind": "number",
+          "label": "Rotation",
+          "max": 3.0,
+          "min": -3.0,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "default": 0.0,
+          "group": null,
+          "help": "",
+          "key": "warp",
+          "kind": "number",
+          "label": "Warp",
+          "max": 1.0,
+          "min": -1.0,
+          "step": 0.004999999888241291,
+          "when": null
+        },
+        {
+          "default": 0.0,
+          "group": null,
+          "help": "",
+          "key": "bass_response",
+          "kind": "number",
+          "label": "Bass response",
+          "max": 3.0,
+          "min": -3.0,
+          "step": 0.009999999776482582,
+          "when": null
+        }
+      ],
+      "post": [
+        {
+          "default": 0.0,
+          "group": null,
+          "help": "Glow around bright parts",
+          "key": "bloom",
+          "kind": "number",
+          "label": "Bloom",
+          "max": 3.0,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "default": 0.6499999761581421,
+          "group": null,
+          "help": "Brightness at which the glow starts",
+          "key": "bloom_threshold",
+          "kind": "number",
+          "label": "Bloom from",
+          "max": 2.0,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "default": 8.0,
+          "group": null,
+          "help": "",
+          "key": "bloom_radius",
+          "kind": "number",
+          "label": "Bloom radius",
+          "max": 32.0,
+          "min": 0.0,
+          "step": 0.5,
+          "when": null
+        },
+        {
+          "default": 0.0,
+          "group": null,
+          "help": "",
+          "key": "blur",
+          "kind": "number",
+          "label": "Blur",
+          "max": 20.0,
+          "min": 0.0,
+          "step": 0.10000000149011612,
+          "when": null
+        },
+        {
+          "default": 0.0,
+          "group": null,
+          "help": "",
+          "key": "chromatic_aberration",
+          "kind": "number",
+          "label": "Color fringes",
+          "max": 20.0,
+          "min": 0.0,
+          "step": 0.10000000149011612,
+          "when": null
+        },
+        {
+          "default": 0.0,
+          "group": null,
+          "help": "Darker corners",
+          "key": "vignette",
+          "kind": "number",
+          "label": "Vignette",
+          "max": 2.0,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "default": 0.0,
+          "group": null,
+          "help": "",
+          "key": "exposure",
+          "kind": "number",
+          "label": "Exposure",
+          "max": 4.0,
+          "min": -4.0,
+          "step": 0.05000000074505806,
+          "when": null
+        },
+        {
+          "default": 1.0,
+          "group": null,
+          "help": "",
+          "key": "contrast",
+          "kind": "number",
+          "label": "Contrast",
+          "max": 3.0,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "default": 1.0,
+          "group": null,
+          "help": "",
+          "key": "saturation",
+          "kind": "number",
+          "label": "Saturation",
+          "max": 3.0,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "default": 1.0,
+          "group": null,
+          "help": "",
+          "key": "gamma",
+          "kind": "number",
+          "label": "Gamma",
+          "max": 3.0,
+          "min": 0.20000000298023224,
+          "step": 0.009999999776482582,
+          "when": null
+        },
+        {
+          "default": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "group": null,
+          "help": "Red, green and blue",
+          "key": "gain",
+          "kind": "triple",
+          "label": "Gain",
+          "max": 3.0,
+          "min": 0.0,
+          "step": 0.009999999776482582,
+          "when": null
+        }
+      ]
+    },
+    "variables": [
+      "time",
+      "dt",
+      "bass",
+      "mid",
+      "treble",
+      "vol",
+      "beat",
+      "pi",
+      "frame"
+    ]
+  },
+  "view": {
+    "dirty": false,
+    "doc": {
+      "effect": [
+        {
+          "height": 0.42,
+          "type": "fire"
+        },
+        {
+          "apply_to": "cover",
+          "type": "fire"
+        },
+        {
+          "apply_to": [
+            "title",
+            "artist"
+          ],
+          "height": 0.5,
+          "type": "fire"
+        }
+      ],
+      "fragment": "fn visualize(uv: vec2f) -> vec3f {\n    let d = (uv - vec2f(.5, .36)) * vec2f(frame.size.x / frame.size.y, 1.);\n    return vec3f(.045, .012, .004) * exp(-dot(d, d) * 5.);\n}\n",
+      "image": [
+        {
+          "fallback": "fire-cover.png",
+          "id": "cover",
+          "max_width": 0.5,
+          "position": [
+            0.5,
+            0.33
+          ],
+          "size": 0.4,
+          "source": "${track.cover}"
+        }
+      ],
+      "milk_blur": {
+        "edge": 0.0,
+        "projectm": false,
+        "ranges": [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "name": "Now Playing • Fire",
+      "script": {
+        "beat": "",
+        "frame": "",
+        "init": "",
+        "projectm": false
+      },
+      "text": [
+        {
+          "color": "#FFE3C2",
+          "fallback": "Now Playing",
+          "font": "bold",
+          "id": "title",
+          "max_width": 0.92,
+          "position": [
+            0.5,
+            0.665
+          ],
+          "reference_height": 1080.0,
+          "size": 112.0,
+          "value": "${track.title}"
+        },
+        {
+          "color": "#FFE3C2",
+          "fallback": "BelViz",
+          "font": "bold",
+          "id": "artist",
+          "max_width": 0.86,
+          "position": [
+            0.5,
+            0.815
+          ],
+          "reference_height": 1080.0,
+          "size": 84.0,
+          "value": "${track.artist}"
+        }
+      ],
+      "version": 1
+    },
+    "hidden": [],
+    "invalid": null,
+    "milkdrop": false,
+    "path": "/presets/now-playing-fire.belviz",
+    "redo": false,
+    "title": "preset.belviz",
+    "undo": false,
+    "warnings": []
+  }
+}

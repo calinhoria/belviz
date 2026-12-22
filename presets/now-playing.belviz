@@ -1,0 +1,76 @@
+name = "Now Playing"
+version = 1
+fragment = """
+fn visualize(uv:vec2f)->vec3f {
+    let p=(uv-vec2f(.5,.36))*frame.size/frame.size.y;
+    let r=length(p);
+    let halo=exp(-8.*abs(r-.21));
+    let hue=.5+.5*cos(vec3f(1.2,3.8,5.1)+frame.time*.25+p.x*3.);
+    return vec3f(.003,.005,.014)+hue*halo*(.11+.09*frame.bass);
+}
+"""
+[[shape]]
+type = "circle"
+position = [0.5, 0.36]
+radius = 0.155
+color = "#11142B"
+outline_color = "#9AF6EA"
+outline_width = 1.5
+
+[[waveform]]
+type = "circular"
+position = [0.5,0.36]
+radius = "0.095 + 0.018*bass"
+amplitude = 0.038
+color = "#FFDCB8"
+thickness = 2.5
+
+[[waveform]]
+type = "spectrum"
+position = [0.5,0.94]
+width = 0.54
+amplitude = 0.1
+thickness = 5
+color = "#99EADC"
+
+[[image]]
+source = "${track.cover}"
+position = [0.5,0.36]
+size = 0.38
+scale = "1+0.035*bass"
+max_width = 0.82
+
+[[text]]
+value = "${track.title}"
+fallback = "BelViz"
+font = "bold"
+position = [0.5,0.64]
+size = 42
+max_width = 0.86
+
+[[text]]
+value = "${track.artist}"
+fallback = "A U D I O   •   V I S U A L I Z E R"
+position = [0.5,0.714]
+color = "#90F4DC"
+size = 25
+max_width = 0.82
+
+[[text]]
+value = "${track.album}"
+position = [0.5,0.77]
+size = 20
+color = "#C4C8DC"
+max_width = 0.8
+
+[[text]]
+value = "${track.position}"
+position = [0.12,0.92]
+size = 19
+max_width = 0.16
+
+[[text]]
+value = "${track.duration}"
+position = [0.88,0.92]
+size = 19
+max_width = 0.16

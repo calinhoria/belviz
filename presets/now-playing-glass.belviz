@@ -1,0 +1,219 @@
+name = "Now Playing • Glass"
+version = 1
+# A dark, smoky wall lit only by the glowing orbs that drift in front of it.
+fragment = """
+const ORBS: i32 = 14;
+fn hash(p: vec2f) -> f32 {
+    var q = fract(p.xyx * .1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+}
+fn noise(p: vec2f) -> f32 {
+    let i = floor(p);
+    let f = fract(p);
+    let u = f * f * (3. - 2. * f);
+    return mix(mix(hash(i), hash(i + vec2f(1., 0.)), u.x),
+        mix(hash(i + vec2f(0., 1.)), hash(i + 1.), u.x), u.y);
+}
+fn smoke(p: vec2f) -> f32 {
+    let q = p + .5 * vec2f(noise(p * 2. + frame.time * .05), noise(p * 2. - frame.time * .04 + 7.));
+    return .5 * noise(q * 3.) + .3 * noise(q * 6.5 + 3.) + .2 * noise(q * 14. + 9.);
+}
+fn rainbow(h: f32) -> vec3f {
+    let c = .5 + .5 * cos(6.28318 * (h + vec3f(0., .33, .67)));
+    return c * c;
+}
+fn visualize(uv: vec2f) -> vec3f {
+    let aspect = frame.size.x / frame.size.y;
+    let p = (uv - .5) * vec2f(aspect, 1.);
+    let density = smoke(p);
+    let slope = vec2f(smoke(p + vec2f(.012, 0.)), smoke(p + vec2f(0., .012))) - density;
+    var c = vec3f(.0012, .0014, .0035);
+    for (var i = 0; i < ORBS; i++) {
+        let k = f32(i);
+        let a = hash(vec2f(k, 3.));
+        let b = hash(vec2f(k, 17.));
+        // Across the whole picture, half of them each way, rising and falling.
+        let way = select(-1., 1., i % 2 == 0);
+        let run = fract(a + way * frame.time * (.028 + .035 * b));
+        let at = vec2f((run - .5) * (aspect + .7),
+            (fract(k * .618) - .5) * .95 + .13 * sin(frame.time * (.35 + .4 * a) + k * 2.));
+        let d = p - at;
+        let r2 = dot(d, d);
+        let size = .010 + .016 * b;
+        let color = rainbow(k * .381 + frame.time * .015);
+        let power = (.65 + .35 * sin(frame.time * .9 + k)) * (1. + 1.1 * frame.bass);
+        // Light on the smoke: stronger where it is thick and faces the orb.
+        let facing = 1. + 9. * dot(slope, d) / sqrt(r2 + .004);
+        c += color * power * .30 * density * density * clamp(facing, .15, 2.5) * exp(-sqrt(r2) * 5.5);
+        // The orb: a hot middle with a soft halo.
+        c += (color + .25) * power * 1.5 * exp(-r2 / (size * size));
+        c += color * power * .22 * exp(-r2 / (size * size * 14.));
+    }
+    return c;
+}
+"""
+
+# Small glowing orbs that rush across, in both directions.
+[[particles]]
+count = 256
+position = [-0.03, "0.5+0.5*sin(time*7.7)"]
+rate = "2+9*bass"
+burst = 0
+speed = 0.24
+direction = 1.5708
+spread = 0.7
+gravity = 0
+turbulence = 0.09
+lifetime = 13
+size = 6
+trail = 0
+brightness = 2.2
+color = "#FF3D8B"
+end_color = "#FF9A3D"
+
+[[particles]]
+count = 256
+position = [1.03, "0.5+0.5*sin(time*13.0)"]
+rate = "2+9*bass"
+burst = 0
+speed = 0.22
+direction = -1.5708
+spread = 0.7
+gravity = 0
+turbulence = 0.09
+lifetime = 13
+size = 4
+trail = 0
+brightness = 2.2
+color = "#35E8FF"
+end_color = "#4D6BFF"
+
+[[particles]]
+count = 256
+position = [-0.03, "0.5+0.5*sin(time*18.3)"]
+rate = "2+9*bass"
+burst = 0
+speed = 0.17
+direction = 1.5708
+spread = 0.7
+gravity = 0
+turbulence = 0.09
+lifetime = 13
+size = 9
+trail = 0
+brightness = 2.2
+color = "#A45CFF"
+end_color = "#FF4DD8"
+
+[[particles]]
+count = 256
+position = [1.03, "0.5+0.5*sin(time*23.6)"]
+rate = "2+9*bass"
+burst = 0
+speed = 0.28
+direction = -1.5708
+spread = 0.7
+gravity = 0
+turbulence = 0.09
+lifetime = 13
+size = 5
+trail = 0
+brightness = 2.2
+color = "#5CFF9D"
+end_color = "#25D0FF"
+
+[[particles]]
+count = 256
+position = [-0.03, "0.5+0.5*sin(time*28.9)"]
+rate = "2+9*bass"
+burst = 0
+speed = 0.31
+direction = 1.5708
+spread = 0.7
+gravity = 0
+turbulence = 0.09
+lifetime = 13
+size = 7
+trail = 0
+brightness = 2.2
+color = "#FFD23D"
+end_color = "#FF5A3D"
+
+[[waveform]]
+id = "spectrum"
+type = "spectrum"
+position = [0.5, 0.47]
+width = 0.96
+amplitude = 0.38
+thickness = 60
+bars = 40
+segments = 12
+segment_gap = 0.16
+corner_radius = 0.45
+opacity = 0.9
+color = "#2BE36B"
+vertical_stops = [{ at = 0.34, color = "#FF9A1F" }, { at = 0.66, color = "#FF3340" }]
+peaks = true
+peak_size = 8
+
+[[image]]
+id = "cover"
+source = "${track.cover}"
+fallback = "fire-cover.png"
+position = [0.18, 0.745]
+size = 0.38
+max_width = 0.3
+corner_radius = 0.16
+aspect = 1
+
+[[text]]
+id = "title"
+value = "${track.title}"
+fallback = "Song title"
+font = "bold"
+align = "left"
+position = [0.32, 0.69]
+size = 104
+reference_height = 1080
+color = "#FFFFFF"
+max_width = 0.64
+
+[[text]]
+id = "artist"
+value = "${track.artist}"
+fallback = "Artist"
+font = "bold"
+align = "left"
+position = [0.32, 0.82]
+size = 58
+reference_height = 1080
+color = "#D5E2FF"
+max_width = 0.64
+
+[[effect]]
+type = "glass"
+apply_to = "spectrum"
+bevel = 0.5
+own_color = 0.9
+color_amount = 0
+fill = 0.15
+refraction = 1.5
+shine = 1.5
+
+[[effect]]
+type = "glass"
+apply_to = "cover"
+bevel = 0.45
+fill = 1
+ripples = 0
+
+# Mostly solid, so the letters stay easy to read.
+[[effect]]
+type = "glass"
+apply_to = ["title", "artist"]
+bevel = 0.12
+fill = 0.75
+own_color = 0.6
+color_amount = 0
+ripples = 0

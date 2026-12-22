@@ -1,0 +1,59 @@
+name = "Snow"
+version = 1
+fragment = """
+fn visualize(uv: vec2f) -> vec3f {
+    let p = (uv - .5) * vec2f(frame.size.x / frame.size.y, 1.);
+    let t = frame.time * .07;
+    let a = p - vec2f(-.45 + .10 * sin(t), -.30);
+    let b = p - vec2f(.55 + .10 * cos(t * .8), .25);
+    return vec3f(.006, .012, .030) + vec3f(.030, .070, .160) * exp(-dot(a, a) * 2.6) + vec3f(.010, .030, .080) * exp(-dot(b, b) * 3.2);
+}
+"""
+
+[[image]]
+id = "cover"
+source = "${track.cover}"
+fallback = "../fire-cover.png"
+position = [0.24, 0.44]
+size = 0.44
+aspect = 1
+corner_radius = 0.08
+
+[[text]]
+id = "title"
+value = "${track.title}"
+fallback = "Song title"
+font = "bold"
+align = "left"
+position = [0.42, 0.42]
+size = 120
+reference_height = 1080
+color = "#DCE9FF"
+max_width = 0.54
+
+[[text]]
+id = "artist"
+value = "${track.artist}"
+fallback = "Artist"
+font = "bold"
+align = "left"
+position = [0.42, 0.535]
+size = 66
+reference_height = 1080
+color = "#9DB8E0"
+max_width = 0.54
+
+[[shape]]
+id = "pyramid"
+type = "pyramid"
+position = [0.86, 0.74]
+radius = "0.15+0.015*bass"
+spin = "time*0.35"
+color = "#5E86C4"
+tilt = 0.25
+
+# One snowfall over everything. `exclude` names the layers it leaves alone.
+[[effect]]
+type = "snow"
+exclude = "artist"
+depth = 0.8

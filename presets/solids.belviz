@@ -1,0 +1,180 @@
+name = "Solids"
+version = 1
+fragment = """
+fn visualize(uv: vec2f) -> vec3f {
+    let p = (uv - .5) * vec2f(frame.size.x / frame.size.y, 1.);
+    let t = frame.time * .06;
+    var c = mix(vec3f(.010, .014, .040), vec3f(.030, .012, .050), uv.y);
+    let a = p - vec2f(-.55 + .12 * sin(t), .22 + .08 * cos(t * 1.3));
+    let b = p - vec2f(.60 + .10 * cos(t * .9), .05 + .10 * sin(t * 1.1));
+    let d = p - vec2f(.05 + .20 * sin(t * .7), -.45);
+    c += vec3f(.020, .075, .190) * exp(-dot(a, a) * 4.);
+    c += vec3f(.150, .025, .110) * exp(-dot(b, b) * 4.);
+    c += vec3f(.015, .090, .085) * exp(-dot(d, d) * 5.);
+    return c;
+}
+"""
+
+# Slow, colorful lights: three sets of large soft ones, three of small ones.
+[[particles]]
+count = 400
+position = ["0.5+0.55*sin(time*7.7)", "0.5+0.55*sin(time*12.4+1)"]
+rate = 3
+burst = 0
+speed = 0.025
+gravity = -0.0015
+turbulence = 0.006
+lifetime = 16
+size = 46
+trail = 0
+brightness = 0.16
+color = "#3D7BFF"
+end_color = "#9B4DFF"
+
+[[particles]]
+count = 400
+position = ["0.5+0.55*sin(time*11.9)", "0.5+0.55*sin(time*19.2+1)"]
+rate = 2.5
+burst = 0
+speed = 0.025
+gravity = -0.0015
+turbulence = 0.006
+lifetime = 16
+size = 38
+trail = 0
+brightness = 0.16
+color = "#FF4D9A"
+end_color = "#FF9D3D"
+
+[[particles]]
+count = 400
+position = ["0.5+0.55*sin(time*16.1)", "0.5+0.55*sin(time*26.0+1)"]
+rate = 2.5
+burst = 0
+speed = 0.025
+gravity = -0.0015
+turbulence = 0.006
+lifetime = 16
+size = 30
+trail = 0
+brightness = 0.18
+color = "#22E0C0"
+end_color = "#3DA5FF"
+
+[[particles]]
+count = 400
+position = ["0.5+0.55*sin(time*21.7)", "0.5+0.55*sin(time*35.0+1)"]
+rate = 9
+burst = 0
+speed = 0.025
+gravity = -0.0015
+turbulence = 0.006
+lifetime = 16
+size = 3
+trail = 0
+brightness = 0.9
+color = "#FFFFFF"
+end_color = "#A8C8FF"
+
+[[particles]]
+count = 400
+position = ["0.5+0.55*sin(time*30.1)", "0.5+0.55*sin(time*48.6+1)"]
+rate = 8
+burst = 0
+speed = 0.025
+gravity = -0.0015
+turbulence = 0.006
+lifetime = 16
+size = 5
+trail = 0
+brightness = 0.7
+color = "#FFB84D"
+end_color = "#FF5C8A"
+
+[[particles]]
+count = 400
+position = ["0.5+0.55*sin(time*41.3)", "0.5+0.55*sin(time*66.7+1)"]
+rate = 8
+burst = 0
+speed = 0.025
+gravity = -0.0015
+turbulence = 0.006
+lifetime = 16
+size = 5
+trail = 0
+brightness = 0.7
+color = "#63F5C8"
+end_color = "#7A7BFF"
+
+[[shape]]
+id = "sphere-1"
+type = "sphere"
+position = [0.14, 0.25]
+radius = "0.2+0.02*bass"
+spin = "time*0.4"
+color = "#FF5C8A"
+
+[[shape]]
+id = "cube-1"
+type = "cube"
+position = [0.38, 0.25]
+radius = "0.2+0.02*bass"
+spin = "time*0.4"
+color = "#3D9BFF"
+
+[[shape]]
+id = "prism-1"
+type = "prism"
+position = [0.62, 0.25]
+radius = "0.2+0.02*bass"
+spin = "time*0.4"
+color = "#FFC23D"
+
+[[shape]]
+id = "sphere-2"
+type = "sphere"
+position = [0.14, 0.72]
+radius = "0.2+0.02*bass"
+spin = "time*0.4"
+color = "#FF5C8A"
+
+[[shape]]
+id = "cube-2"
+type = "cube"
+position = [0.38, 0.72]
+radius = "0.2+0.02*bass"
+spin = "time*0.4"
+color = "#3D9BFF"
+
+[[shape]]
+id = "prism-2"
+type = "prism"
+position = [0.62, 0.72]
+radius = "0.2+0.02*bass"
+spin = "time*0.4"
+color = "#FFC23D"
+
+[[shape]]
+id = "pyramid-1"
+type = "pyramid"
+position = [0.86, 0.25]
+radius = "0.2+0.02*bass"
+tilt = 0.25
+spin = "time*0.4"
+color = "#22E0A0"
+
+[[shape]]
+id = "pyramid-2"
+type = "pyramid"
+position = [0.86, 0.72]
+radius = "0.2+0.02*bass"
+tilt = 0.25
+spin = "time*0.4"
+color = "#22E0A0"
+
+[[effect]]
+type = "glass"
+apply_to = ["sphere-2", "cube-2", "prism-2", "pyramid-2"]
+own_color = 0.7
+color_amount = 0
+ripples = 0

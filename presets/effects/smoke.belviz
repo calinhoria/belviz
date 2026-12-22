@@ -1,0 +1,50 @@
+name = "Smoke"
+version = 1
+fragment = """
+fn visualize(uv: vec2f) -> vec3f {
+    let p = (uv - .5) * vec2f(frame.size.x / frame.size.y, 1.);
+    let t = frame.time * .07;
+    let a = p - vec2f(-.45 + .10 * sin(t), -.30);
+    let b = p - vec2f(.55 + .10 * cos(t * .8), .25);
+    return vec3f(.006, .007, .010) + vec3f(.010, .014, .022) * exp(-dot(a, a) * 2.6) + vec3f(.020, .010, .006) * exp(-dot(b, b) * 3.2);
+}
+"""
+
+[[image]]
+id = "cover"
+source = "${track.cover}"
+fallback = "../fire-cover.png"
+position = [0.5, 0.36]
+size = 0.4
+aspect = 1
+corner_radius = 0.08
+
+[[text]]
+id = "title"
+value = "${track.title}"
+fallback = "Song title"
+font = "bold"
+align = "center"
+position = [0.5, 0.7]
+size = 100
+reference_height = 1080
+color = "#FFFFFF"
+max_width = 0.8
+
+[[text]]
+id = "artist"
+value = "${track.artist}"
+fallback = "Artist"
+font = "bold"
+align = "center"
+position = [0.5, 0.815]
+size = 55
+reference_height = 1080
+color = "#FFFFFF"
+max_width = 0.8
+
+# One bank of smoke around everything. `exclude` names the layers it leaves alone.
+[[effect]]
+type = "smoke"
+exclude = ["title", "artist"]
+height = "0.9+0.15*bass"

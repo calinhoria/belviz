@@ -1,0 +1,53 @@
+name = "Now Playing • Fire"
+version = 1
+fragment = """
+fn visualize(uv: vec2f) -> vec3f {
+    let d = (uv - vec2f(.5, .36)) * vec2f(frame.size.x / frame.size.y, 1.);
+    return vec3f(.045, .012, .004) * exp(-dot(d, d) * 5.);
+}
+"""
+
+[[image]]
+id = "cover"
+source = "${track.cover}"
+fallback = "fire-cover.png"
+position = [0.5, 0.33]
+size = 0.40
+max_width = 0.5
+
+[[text]]
+id = "title"
+value = "${track.title}"
+fallback = "Now Playing"
+font = "bold"
+position = [0.5, 0.665]
+size = 112
+reference_height = 1080
+color = "#FFE3C2"
+max_width = 0.92
+
+[[text]]
+id = "artist"
+value = "${track.artist}"
+fallback = "BelViz"
+font = "bold"
+position = [0.5, 0.815]
+size = 84
+reference_height = 1080
+color = "#FFE3C2"
+max_width = 0.86
+
+# Fire behind everything.
+[[effect]]
+type = "fire"
+height = 0.42
+
+# The cover and the title burn on their own, each with its own settings.
+[[effect]]
+type = "fire"
+apply_to = "cover"
+
+[[effect]]
+type = "fire"
+apply_to = ["title", "artist"]
+height = 0.5

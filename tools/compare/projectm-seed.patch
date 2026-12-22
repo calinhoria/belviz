@@ -1,0 +1,230 @@
+diff --git a/src/libprojectM/Comparison.h b/src/libprojectM/Comparison.h
+new file mode 100644
+index 000000000..94a2f726f
+--- /dev/null
++++ b/src/libprojectM/Comparison.h
+@@ -0,0 +1,21 @@
++#pragma once
++#include <stdint.h>
++#include <stdlib.h>
++
++// Comparison processes render exactly one preset.
++static inline int bv_enabled(void) { return getenv("BELVIZ_SEED") != NULL; }
++static inline uint32_t bv_stream(const char* name, uint32_t index) {
++    uint32_t hash = 2166136261u;
++    while (*name) hash = (hash ^ (unsigned char)*name++) * 16777619u;
++    uint32_t state = hash ^ (uint32_t)strtoul(getenv("BELVIZ_SEED"), NULL, 10) ^ index;
++    return state ? state : 1;
++}
++static inline uint32_t bv_next(uint32_t* state) {
++    *state ^= *state << 13;
++    *state ^= *state >> 17;
++    *state ^= *state << 5;
++    return *state;
++}
++static inline float bv_float(uint32_t* state) {
++    return (bv_next(state) >> 8) * (1.0f / 16777216.0f);
++}
+diff --git a/src/libprojectM/MilkdropPreset/MilkdropShader.cpp b/src/libprojectM/MilkdropPreset/MilkdropShader.cpp
+index 55d294830..e68fd07c8 100644
+--- a/src/libprojectM/MilkdropPreset/MilkdropShader.cpp
++++ b/src/libprojectM/MilkdropPreset/MilkdropShader.cpp
+@@ -1,3 +1,4 @@
++#include "../Comparison.h"
+ #include "MilkdropShader.hpp"
+ 
+ #include "PresetState.hpp"
+@@ -21,7 +22,12 @@ namespace MilkdropPreset {
+ 
+ using libprojectM::MilkdropPreset::MilkdropStaticShaders;
+ 
+-static auto floatRand = []() { return static_cast<float>(rand() % 7381) / 7380.0f; };
++static auto floatRand = []() {
++    if (bv_enabled()) {
++        static auto stream = bv_stream("rotations", 0);
++        return bv_float(&stream);
++    }
++    return static_cast<float>(rand() % 7381) / 7380.0f; };
+ 
+ // Only spaces and tabs may follow the keyword: "\s" would also match a line break, so a comment ending with
+ // the word "sampler" would erase the whole following line of code.
+@@ -192,6 +198,12 @@ void MilkdropShader::LoadVariables(const PresetState& presetState, const PerFram
+ 
+     m_shader.SetUniformMat4x4("vertex_transformation", PresetState::orthogonalProjection);
+ 
++    if (bv_enabled()) {
++        auto f = bv_stream("rand_frame", presetState.renderContext.frame);
++        auto p = bv_stream("rand_preset", 0);
++        m_shader.SetUniformFloat4("rand_frame", {bv_float(&f), bv_float(&f), bv_float(&f), bv_float(&f)});
++        m_shader.SetUniformFloat4("rand_preset", {bv_float(&p), bv_float(&p), bv_float(&p), bv_float(&p)});
++    } else {
+     m_shader.SetUniformFloat4("rand_frame", {floatRand(),
+                                              floatRand(),
+                                              floatRand(),
+@@ -200,6 +212,7 @@ void MilkdropShader::LoadVariables(const PresetState& presetState, const PerFram
+                                               m_randValues[1],
+                                               m_randValues[2],
+                                               m_randValues[3]});
++    }
+ 
+     m_shader.SetUniformFloat4("_c0", {presetState.renderContext.aspectX,
+                                       presetState.renderContext.aspectY,
+diff --git a/src/libprojectM/MilkdropPreset/PresetState.cpp b/src/libprojectM/MilkdropPreset/PresetState.cpp
+index c3f360242..6120effce 100644
+--- a/src/libprojectM/MilkdropPreset/PresetState.cpp
++++ b/src/libprojectM/MilkdropPreset/PresetState.cpp
+@@ -1,3 +1,4 @@
++#include "../Comparison.h"
+ #include "PresetState.hpp"
+ 
+ #include "MilkdropStaticShaders.hpp"
+@@ -18,6 +19,12 @@ const glm::mat4 PresetState::orthogonalProjectionFlipped = glm::ortho(-1.0f, 1.0
+ PresetState::PresetState()
+     : globalMemory(projectm_eval_memory_buffer_create())
+ {
++    if (bv_enabled()) {
++        auto rng = bv_stream("hue", 0);
++        const uint32_t bounds[] = {64841, 53751, 42661, 31571};
++        for (int i = 0; i < 4; ++i) hueRandomOffsets[i] = (bv_next(&rng) % bounds[i]) * 0.01f;
++        return;
++    }
+     std::random_device randomDevice;
+     std::mt19937 randomGenerator(randomDevice());
+     std::uniform_int_distribution<> distrib(0, std::numeric_limits<int>::max());
+diff --git a/src/libprojectM/Renderer/MilkdropNoise.cpp b/src/libprojectM/Renderer/MilkdropNoise.cpp
+index 20d5f0bd6..beff13920 100644
+--- a/src/libprojectM/Renderer/MilkdropNoise.cpp
++++ b/src/libprojectM/Renderer/MilkdropNoise.cpp
+@@ -1,8 +1,12 @@
++#include "../Comparison.h"
+ #include "Renderer/MilkdropNoise.hpp"
+ 
+ #include "Renderer/OpenGL.h"
+ #include "Renderer/Texture.hpp"
+ 
++#include <fstream>
++#include <stdexcept>
++#include <vector>
+ #include <chrono>
+ #include <memory>
+ #include <random>
+@@ -10,33 +14,51 @@
+ namespace libprojectM {
+ namespace Renderer {
+ 
++static auto comparisonNoise(const char* name, int side, bool volume) -> std::shared_ptr<Texture>
++{
++    const char* dir = getenv("BELVIZ_NOISE_DIR");
++    const auto path = std::string(dir ? dir : "target/compare") + "/" + getenv("BELVIZ_SEED") + "-" + name + ".rgba";
++    std::ifstream input(path, std::ios::binary);
++    std::vector<unsigned char> bytes(4 * side * side * (volume ? side : 1));
++    if (!input.read(reinterpret_cast<char*>(bytes.data()), bytes.size()) || input.peek() != EOF)
++        throw std::runtime_error("Invalid comparison noise: " + path);
++    return std::make_shared<Texture>(name, bytes.data(), volume ? GL_TEXTURE_3D : GL_TEXTURE_2D,
++        side, side, volume ? side : 0, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, false);
++}
++
+ auto MilkdropNoise::LowQuality() -> std::shared_ptr<Texture>
+ {
++    if (bv_enabled()) return comparisonNoise("noise_lq", 256, false);
+     return std::make_shared<Texture>("noise_lq", generate2D(256, 1).data(), GL_TEXTURE_2D, 256, 256, 0, GL_RGBA8, GetPreferredInternalFormat(), GL_UNSIGNED_BYTE, false);
+ }
+ 
+ auto MilkdropNoise::LowQualityLite() -> std::shared_ptr<Texture>
+ {
++    if (bv_enabled()) return comparisonNoise("noise_lq_lite", 32, false);
+     return std::make_shared<Texture>("noise_lq_lite", generate2D(32, 1).data(), GL_TEXTURE_2D, 32, 32, 0, GL_RGBA8, GetPreferredInternalFormat(), GL_UNSIGNED_BYTE, false);
+ }
+ 
+ auto MilkdropNoise::MediumQuality() -> std::shared_ptr<Texture>
+ {
++    if (bv_enabled()) return comparisonNoise("noise_mq", 256, false);
+     return std::make_shared<Texture>("noise_mq", generate2D(256, 4).data(), GL_TEXTURE_2D, 256, 256, 0, GL_RGBA8, GetPreferredInternalFormat(), GL_UNSIGNED_BYTE, false);
+ }
+ 
+ auto MilkdropNoise::HighQuality() -> std::shared_ptr<Texture>
+ {
++    if (bv_enabled()) return comparisonNoise("noise_hq", 256, false);
+     return std::make_shared<Texture>("noise_hq", generate2D(256, 8).data(), GL_TEXTURE_2D, 256, 256, 0, GL_RGBA8, GetPreferredInternalFormat(), GL_UNSIGNED_BYTE, false);
+ }
+ 
+ auto MilkdropNoise::LowQualityVolume() -> std::shared_ptr<Texture>
+ {
++    if (bv_enabled()) return comparisonNoise("noisevol_lq", 32, true);
+     return std::make_shared<Texture>("noisevol_lq", generate3D(32, 1).data(), GL_TEXTURE_3D, 32, 32, 32, GL_RGBA8, GetPreferredInternalFormat(), GL_UNSIGNED_BYTE, false);
+ }
+ 
+ auto MilkdropNoise::HighQualityVolume() -> std::shared_ptr<Texture>
+ {
++    if (bv_enabled()) return comparisonNoise("noisevol_hq", 32, true);
+     return std::make_shared<Texture>("noisevol_hq", generate3D(32, 4).data(), GL_TEXTURE_3D, 32, 32, 32, GL_RGBA8, GetPreferredInternalFormat(), GL_UNSIGNED_BYTE, false);
+ }
+ 
+diff --git a/src/libprojectM/Renderer/TextureManager.cpp b/src/libprojectM/Renderer/TextureManager.cpp
+index 1a3ef20a1..1592ce9be 100644
+--- a/src/libprojectM/Renderer/TextureManager.cpp
++++ b/src/libprojectM/Renderer/TextureManager.cpp
+@@ -1,3 +1,4 @@
++#include "../Comparison.h"
+ #include "Renderer/TextureManager.hpp"
+ 
+ #include "Renderer/FileScanner.hpp"
+@@ -303,7 +304,17 @@ auto TextureManager::GetRandomTexture(const std::string& randomName) -> TextureS
+         prefix = lowerCaseName.substr(7);
+     }
+ 
+-    if (prefix.empty())
++    if (bv_enabled()) {
++        std::vector<std::string> candidates;
++        for (const auto& file : m_scannedTextureFiles)
++            if (file.lowerCaseBaseName.compare(0, prefix.size(), prefix) == 0)
++                candidates.push_back(file.lowerCaseBaseName);
++        std::sort(candidates.begin(), candidates.end());
++        candidates.erase(std::unique(candidates.begin(), candidates.end()), candidates.end());
++        auto stream = bv_stream(lowerCaseName.c_str(), 0);
++        if (!candidates.empty()) selectedFilename = candidates[bv_next(&stream) % candidates.size()];
++    }
++    else if (prefix.empty())
+     {
+         // Just pick a random index.
+         std::uniform_int_distribution<size_t> distribution(0, m_scannedTextureFiles.size() - 1);
+diff --git a/src/libprojectM/TimeKeeper.cpp b/src/libprojectM/TimeKeeper.cpp
+index 6c1817b84..f9de839b7 100644
+--- a/src/libprojectM/TimeKeeper.cpp
++++ b/src/libprojectM/TimeKeeper.cpp
+@@ -1,3 +1,4 @@
++#include "Comparison.h"
+ #include "TimeKeeper.hpp"
+ 
+ #include <algorithm>
+@@ -11,6 +12,7 @@ TimeKeeper::TimeKeeper(double presetDuration, double smoothDuration, double hard
+     , m_softCutDuration(smoothDuration)
+     , m_hardCutDuration(hardcutDuration)
+ {
++    if (bv_enabled()) m_userSpecifiedTime = 0.0;
+     UpdateTimers();
+ }
+ 
+diff --git a/vendor/projectm-eval/projectm-eval/TreeFunctions.c b/vendor/projectm-eval/projectm-eval/TreeFunctions.c
+index ddd1d82..ee87ad8 100644
+--- a/vendor/projectm-eval/projectm-eval/TreeFunctions.c
++++ b/vendor/projectm-eval/projectm-eval/TreeFunctions.c
+@@ -1,3 +1,4 @@
++#include "../../../src/libprojectM/Comparison.h"
+ /**
+  * @file TreeFunctions.c
+  * @brief Implements all intrinsic projectM-EvalLib functions and helpers.
+@@ -1167,6 +1168,13 @@ prjm_eval_function_decl(rand)
+         rand_max = 1.;
+     }
+ 
++    if (bv_enabled()) {
++        static uint32_t stream;
++        if (!stream) stream = bv_stream("eel", 0);
++        uint32_t n = rand_max >= UINT32_MAX ? UINT32_MAX : (uint32_t)rand_max;
++        assign_ret_val((PRJM_EVAL_F)(bv_next(&stream) % n));
++        return;
++    }
+     assign_ret_val((PRJM_EVAL_F) (prjm_eval_genrand_int32() * (1.0 / (double) 0xFFFFFFFF) * rand_max));
+ }
+ 

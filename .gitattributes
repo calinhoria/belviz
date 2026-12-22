@@ -1,0 +1,2 @@
+# Built by npm, kept in git so that cargo alone can build the editor.
+editor/dist/** -text -diff linguist-generated

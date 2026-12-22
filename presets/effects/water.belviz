@@ -1,0 +1,68 @@
+name = "Water"
+version = 1
+fragment = """
+fn visualize(uv: vec2f) -> vec3f {
+    let p = (uv - .5) * vec2f(frame.size.x / frame.size.y, 1.);
+    let t = frame.time * .07;
+    let a = p - vec2f(-.45 + .10 * sin(t), -.30);
+    let b = p - vec2f(.55 + .10 * cos(t * .8), .25);
+    return vec3f(.004, .012, .020) + vec3f(.004, .030, .050) * exp(-dot(a, a) * 2.6) + vec3f(.002, .020, .040) * exp(-dot(b, b) * 3.2);
+}
+"""
+
+[[image]]
+id = "cover"
+source = "${track.cover}"
+fallback = "../fire-cover.png"
+position = [0.2, 0.64]
+size = 0.36
+aspect = 1
+corner_radius = 0.08
+
+[[text]]
+id = "title"
+value = "${track.title}"
+fallback = "Song title"
+font = "bold"
+align = "left"
+position = [0.35, 0.6]
+size = 110
+reference_height = 1080
+color = "#F2FDFF"
+max_width = 0.36
+
+[[text]]
+id = "artist"
+value = "${track.artist}"
+fallback = "Artist"
+font = "bold"
+align = "left"
+position = [0.35, 0.715]
+size = 60
+reference_height = 1080
+color = "#B5ECF7"
+max_width = 0.36
+
+[[shape]]
+id = "sphere"
+type = "sphere"
+position = [0.82, 0.66]
+radius = "0.19+0.015*bass"
+spin = "time*0.35"
+color = "#2FA8CC"
+
+[[effect]]
+type = "water"
+rays = "1+0.6*bass"
+
+[[effect]]
+type = "water"
+apply_to = "cover"
+fill = "0.35+0.3*bass"
+own_color = 0.9
+caustics = 0.6
+
+[[effect]]
+type = "water"
+apply_to = "sphere"
+fill = "0.5+0.25*bass"

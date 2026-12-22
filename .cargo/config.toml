@@ -1,0 +1,4 @@
+[env]
+# Link shaderc statically so the executables run without Homebrew. When the
+# folder is missing, shaderc-sys builds the library from source instead.
+SHADERC_LIB_DIR = "/opt/homebrew/opt/shaderc/lib"

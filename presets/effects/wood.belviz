@@ -1,0 +1,99 @@
+name = "Wood"
+version = 1
+fragment = """
+fn visualize(uv: vec2f) -> vec3f {
+    let p = (uv - .5) * vec2f(frame.size.x / frame.size.y, 1.);
+    let t = frame.time * .07;
+    let a = p - vec2f(-.45 + .10 * sin(t), -.30);
+    let b = p - vec2f(.55 + .10 * cos(t * .8), .25);
+    return vec3f(.014, .011, .009) + vec3f(.045, .034, .024) * exp(-dot(a, a) * 2.6) + vec3f(.030, .018, .010) * exp(-dot(b, b) * 3.2);
+}
+"""
+
+[[shape]]
+id = "sphere"
+type = "sphere"
+position = [0.16, 0.3]
+radius = "0.19+0.015*bass"
+spin = "time*0.35"
+color = "#FFFFFF"
+
+[[shape]]
+id = "cube"
+type = "cube"
+position = [0.385, 0.3]
+radius = "0.19+0.015*bass"
+spin = "time*0.35"
+color = "#FFFFFF"
+
+[[shape]]
+id = "prism"
+type = "prism"
+position = [0.615, 0.3]
+radius = "0.19+0.015*bass"
+spin = "time*0.35"
+color = "#FFFFFF"
+
+[[shape]]
+id = "pyramid"
+type = "pyramid"
+position = [0.84, 0.3]
+radius = "0.2+0.015*bass"
+spin = "time*0.35"
+color = "#FFFFFF"
+tilt = 0.25
+
+[[image]]
+id = "cover"
+source = "${track.cover}"
+fallback = "../fire-cover.png"
+position = [0.13, 0.76]
+size = 0.3
+aspect = 1
+corner_radius = 0.08
+
+[[text]]
+id = "title"
+value = "${track.title}"
+fallback = "Song title"
+font = "bold"
+align = "left"
+position = [0.25, 0.72]
+size = 96
+reference_height = 1080
+color = "#FFFFFF"
+max_width = 0.4
+
+[[text]]
+id = "artist"
+value = "${track.artist}"
+fallback = "Artist"
+font = "bold"
+align = "left"
+position = [0.25, 0.835]
+size = 52
+reference_height = 1080
+color = "#C9D6EA"
+max_width = 0.4
+
+[[waveform]]
+id = "spectrum"
+type = "spectrum"
+position = [0.82, 0.91]
+width = 0.28
+amplitude = 0.3
+thickness = 60
+bars = 14
+corner_radius = 0.3
+color = "#FFFFFF"
+
+[[effect]]
+type = "wood"
+apply_to = ["sphere", "cube", "prism", "pyramid", "spectrum"]
+
+[[effect]]
+type = "wood"
+apply_to = "title"
+timber = 2
+bevel = 0.15
+intensity = 1.6

@@ -1,0 +1,41 @@
+name = "Signal"
+version = 1
+fragment = """
+fn visualize(uv:vec2f)->vec3f {
+    let p=(uv-vec2f(.5,.41))*frame.size/frame.size.y;
+    let r=length(p);
+    let halo=exp(-9.*abs(r-.23));
+    let grid=abs(fract(p*16.+.5)-.5);
+    let line=1.-smoothstep(.0,.018,min(grid.x,grid.y));
+    return vec3f(.002,.005,.017)+vec3f(.006,.035,.065)*(halo+.16*line);
+}
+"""
+[script]
+init = "pulse = 0"
+beat = "pulse = 1"
+frame = "pulse = pulse * pow(0.01,dt)"
+
+[[waveform]]
+type = "circular"
+position = [0.5, 0.41]
+radius = "0.227 + 0.02*pulse"
+amplitude = "0.075 + 0.03*mid"
+rotation = "time*0.24"
+thickness = 3
+color = "#50FFE0"
+
+[[waveform]]
+type = "linear"
+position = [0.5, 0.41]
+width = 0.84
+amplitude = "0.095 + 0.04*bass"
+thickness = 2.5
+color = "#FFB876"
+
+[[waveform]]
+type = "spectrum"
+position = [0.5, 0.92]
+width = 0.84
+amplitude = 0.2
+thickness = 12
+color = "#819BFF"

@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* Neutral greys, so the preset is the only colour on screen. */
+  --color-stage: #0f0f10;
+  --color-panel: #1a1a1c;
+  --color-raised: #242427;
+  --color-field: #111113;
+  --color-line: #303034;
+  --color-ink: #ececee;
+  --color-soft: #a6a6ad;
+  --color-accent: #5aa2ff;
+  --color-danger: #ff8078;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 13px;
+}
+
+/* The page stays transparent: the engine draws in a native view underneath. */
+html, body, #root {
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  @apply font-sans text-sm text-ink antialiased select-none;
+  color-scheme: dark;
+  cursor: default;
+}
+input, textarea, .cm-editor { user-select: text; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+input:focus-visible, textarea:focus-visible { outline-offset: -1px; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #3b3b40; border: 3px solid var(--color-panel); border-radius: 6px; }
+::-webkit-scrollbar-corner { background: transparent; }
+
+.cm-editor { height: 100%; font-size: 12px; }
+.cm-editor.cm-focused { outline: none !important; }
+.react-colorful { width: 200px !important; height: 170px !important; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

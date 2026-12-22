@@ -1,0 +1,385 @@
+name = "Now Playing • Snow"
+version = 1
+fragment = """
+fn visualize(uv:vec2f)->vec3f {
+    let a = frame.size.x/frame.size.y;
+    let t = frame.time;
+    var col = mix(vec3f(.008,.014,.040), vec3f(.045,.085,.150), smoothstep(.0,1.,uv.y));
+    // slow aurora ribbon high in the sky
+    let w = sin(uv.x*3.+t*.15)*.07 + sin(uv.x*7.-t*.10)*.025;
+    let band = exp(-pow((uv.y-.17-w)*5.5,2.));
+    let b = min(frame.bass,1.);
+    col += band*vec3f(.03,.16,.15)*(.30+.30*b);
+    // halo behind the cover
+    let r = length((uv-vec2f(.5,.33))*vec2f(a,1.));
+    col += vec3f(.07,.15,.28)*exp(-r*r*9.)*(.30+.25*b);
+    // faint stars
+    let c = floor(uv*vec2f(a,1.)*140.);
+    let h = fract(sin(dot(c,vec2f(12.9898,78.233)))*43758.5453);
+    col += step(.9965,h)*(.35+.35*sin(t*2.+h*60.))*(1.-uv.y)*vec3f(.8,.9,1.);
+    return col;
+}
+"""
+
+[[waveform]]
+type = "spectrum"
+position = [0.5, 0.955]
+width = 0.5
+amplitude = 0.05
+thickness = 3
+color = "#8FC6E6"
+
+[[image]]
+source = "${track.cover}"
+fallback = "snow-cover.png"
+position = [0.5, 0.33]
+size = 0.40
+max_width = 0.5
+
+[[text]]
+value = "${track.title}"
+fallback = "Now Playing"
+font = "bold"
+position = [0.5, 0.665]
+size = 112
+reference_height = 1080
+color = "#9CC4DC"
+max_width = 0.92
+
+[[text]]
+value = "${track.artist}"
+fallback = "BelViz"
+font = "bold"
+position = [0.5, 0.815]
+size = 84
+reference_height = 1080
+color = "#9CC4DC"
+max_width = 0.86
+
+[foreground]
+shader = """
+// ---------------------------------------------------------------------------
+// Snow that really lands.
+//
+// Every flake of the middle layer is a deterministic particle: its position is
+// a pure function of (lane, time). The state pass (`foreground`) checks, per
+// pixel, whether a flake touched a surface this frame (the media mask of the
+// cover/text, or snow already lying there). If it did, the flake is absorbed
+// and its footprint becomes snow. So piles grow flake by flake exactly where
+// flakes hit, and they are stored in the state, i.e. permanent.
+//
+// State: r = snow, g = flecks on faces, b = fract(time/2) stamp for the frame step.
+// `foreground_present` draws frosted glass, the stored snow and the flakes.
+// ---------------------------------------------------------------------------
+const SPLIT_Y: f32 = 0.575;      // above: cover, below: text
+const LS: f32 = 22.0;            // flake lanes per screen height
+const LSPEED: f32 = 0.9;         // lanes per second fall speed
+
+fn sc() -> f32 { return frame.size.y / 1080.0; }
+fn h21(p: vec2f) -> f32 {
+    var q = fract(vec3f(p.xyx) * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+}
+fn vn(p: vec2f) -> f32 {
+    let i = floor(p);
+    let f = fract(p);
+    let u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h21(i), h21(i + vec2f(1., 0.)), u.x),
+               mix(h21(i + vec2f(0., 1.)), h21(i + vec2f(1., 1.)), u.x), u.y);
+}
+fn fbm(p: vec2f) -> f32 {
+    var s = 0.0;
+    var a = 0.5;
+    var q = p;
+    for (var i = 0; i < 4; i++) {
+        s += a * vn(q);
+        q = q * 2.03 + vec2f(17.1, 9.2);
+        a *= 0.5;
+    }
+    return s;
+}
+fn M(uv: vec2f) -> f32 { return fg_media(uv); }
+fn Mo(uv: vec2f, px: vec2f) -> f32 { return fg_media(uv + px / frame.size); }
+fn over(dst: vec4f, src: vec4f) -> vec4f { return src + dst * (1.0 - src.a); }
+
+// ---- flake particles ------------------------------------------------------
+fn flake_alive(id: vec2f) -> bool { return h21(id + 1.9) > 0.22; }
+fn flake_r(id: vec2f) -> f32 { return mix(3.5, 8.5, pow(h21(id + 5.3), 1.6)) * sc(); }
+fn flake_center(id: vec2f, t: f32) -> vec2f {
+    let cw = frame.size.y / LS;
+    let off = (vec2f(h21(id + 3.1), h21(id + 9.7)) - 0.5) * 0.7;
+    let py = id.y + 0.5 + off.y + t * LSPEED;
+    let sway = sin(t * 0.6 + py * 0.45 + id.x * 1.3) * 0.30;
+    return vec2f((id.x + 0.5 + off.x + sway) * cw, py * cw);
+}
+// Pixels from c straight down to the first surface (cover/text or snow).
+fn support_dist(c: vec2f, maxd: f32) -> f32 {
+    let n = i32(ceil(maxd));
+    for (var i = 0; i <= n; i++) {
+        let u = (c + vec2f(0., f32(i))) / frame.size;
+        if (M(u) > 0.5 || fg_prev(u).r > 0.5) { return f32(i); }
+    }
+    return 99.0;
+}
+
+// ---- surfaces that can hold snow -------------------------------------------
+fn down_dist(uv: vec2f, maxd: i32) -> f32 {
+    for (var i = 1; i <= maxd; i++) {
+        if (Mo(uv, vec2f(0., f32(i))) > 0.5) { return f32(i); }
+    }
+    return 99.0;
+}
+// x: 1 where a pile may exist, y: distance to the ledge below.
+fn pile_target(uv: vec2f) -> vec2f {
+    let s = sc();
+    let cover = uv.y < SPLIT_Y;
+    let H = select(16.0 * s, 0.034 * frame.size.y, cover);
+    if (M(uv) > 0.5) { return vec2f(0., 0.); }
+    let maxd = i32(ceil(H));
+    let d0 = down_dist(uv, maxd);
+    if (d0 > H) { return vec2f(0., d0); }
+    let w = select(4.0, 9.0, cover) * s;
+    let dl = down_dist(uv - vec2f(w / frame.size.x, 0.), maxd + 6);
+    let dr = down_dist(uv + vec2f(w / frame.size.x, 0.), maxd + 6);
+    var level = 1.0 - smoothstep(1.5 * s, 4.5 * s, abs(dl - dr));
+    if (dl > 90. || dr > 90.) { level = min(level, 0.45); }
+    if (cover) {
+        let far = 24.0 * s / frame.size.x;
+        if (down_dist(uv - vec2f(far, 0.), maxd + 6) > 90. || down_dist(uv + vec2f(far, 0.), maxd + 6) > 90.) {
+            level = min(level, 0.75);
+        }
+    }
+    let x = uv.x * frame.size.x;
+    let prof = 0.6 + 0.4 * vn(vec2f(x / (select(18., 34., cover) * s), 3.1));
+    let cap = H * prof * level;
+    return vec2f(select(0., 1., d0 <= cap), d0);
+}
+
+fn foreground(uv: vec2f) -> vec4f {
+    let t = frame.time;
+    let prev = fg_prev(uv);
+    let stamp = fract(t / 2.0);
+    var dt = fract(stamp - prev.b + 1.0) * 2.0;
+    if (dt > 0.1 || dt < 0.0005) { dt = 0.016; }
+    let px = uv * frame.size;
+    let e = 1.0 / frame.size;
+    var pile = prev.r;
+    var fleck = prev.g;
+
+    let tg = pile_target(uv);
+    if (tg.x > 0.5) {
+        // a flake that touches a surface this frame turns into snow here
+        let cw = frame.size.y / LS;
+        let lane0 = floor(px.x / cw);
+        let k0 = floor(px.y / cw - t * LSPEED - 0.5);
+        for (var a = -1; a <= 1; a++) {
+            for (var b = -1; b <= 1; b++) {
+                let id = vec2f(lane0 + f32(a), k0 + f32(b));
+                if (!flake_alive(id)) { continue; }
+                let r = flake_r(id);
+                let c1 = flake_center(id, t);
+                let d = px - c1;
+                if (dot(d, d) > r * r * 1.15) { continue; }
+                if (support_dist(c1, r + 2.0) > r + 0.5) { continue; }
+                if (support_dist(flake_center(id, t - dt), r + 2.0) <= r + 0.5) { continue; }
+                pile = 1.0;
+            }
+        }
+        // loose snow settles into gaps and creeps sideways, slowly
+        if (pile < 0.99) {
+            let below = fg_prev(uv + vec2f(0., e.y)).r;
+            let l = fg_prev(uv - vec2f(e.x, 0.)).r;
+            let rr = fg_prev(uv + vec2f(e.x, 0.)).r;
+            if (below > 0.85 && l > 0.85 && rr > 0.85) {
+                pile = min(1.0, pile + dt * 2.0);
+            } else if (below > 0.85 && (l > 0.85 || rr > 0.85)) {
+                pile = min(1.0, pile + dt * 0.22 * (0.4 + vn(px / (9.0 * sc()))));
+            }
+        }
+    } else {
+        pile = max(0.0, pile - dt * 2.5);
+    }
+
+    // single flakes that stuck to the cover/letter faces
+    let cell = floor(px / (4.0 * sc()));
+    let density = select(0.012, 0.05, uv.y < SPLIT_Y);
+    let eligible = M(uv) > 0.5 && h21(cell * 1.7 + 11.0) < density;
+    if (eligible) {
+        if (h21(cell + floor(t * 6.0) * 0.37) < dt * 0.35) { fleck = 1.0; }
+    } else {
+        fleck = max(0.0, fleck - dt * 3.0);
+    }
+    return vec4f(pile, fleck, stamp, 1.0);
+}
+
+// ---- presentation -----------------------------------------------------------
+fn Hm(uv: vec2f) -> f32 {
+    return 0.25 * (Mo(uv, vec2f(1.5, 1.5)) + Mo(uv, vec2f(-1.5, 1.5))
+                 + Mo(uv, vec2f(1.5, -1.5)) + Mo(uv, vec2f(-1.5, -1.5)));
+}
+fn Hgrad(uv: vec2f, e: f32) -> vec2f {
+    return vec2f(Hm(uv + vec2f(e, 0.) / frame.size) - Hm(uv - vec2f(e, 0.) / frame.size),
+                 Hm(uv + vec2f(0., e) / frame.size) - Hm(uv - vec2f(0., e) / frame.size));
+}
+fn sparkle(px: vec2f, t: f32, amount: f32) -> f32 {
+    let h = h21(floor(px / 2.0));
+    return step(1.0 - amount, h) * pow(0.5 + 0.5 * sin(t * (2.0 + 4.0 * h) + h * 40.0), 6.0);
+}
+fn pile_h(uv: vec2f) -> f32 {
+    let e = vec2f(1.2) / frame.size;
+    return 0.25 * (fg_prev(uv + e).r + fg_prev(uv + vec2f(-e.x, e.y)).r
+                 + fg_prev(uv + vec2f(e.x, -e.y)).r + fg_prev(uv - e).r);
+}
+
+fn frost_text(uv: vec2f, m: f32, t: f32) -> vec4f {
+    let px = uv * frame.size;
+    let g = Hgrad(uv, 3.0);
+    let lit = dot(g, normalize(vec2f(0.6, 0.8)));
+    let rim = clamp(lit * 2.2, 0.0, 1.0);
+    let shade = clamp(-lit * 2.2, 0.0, 1.0);
+    let inner = m * 0.25 * (Mo(uv, vec2f(5., 0.)) + Mo(uv, vec2f(-5., 0.))
+                          + Mo(uv, vec2f(0., 5.)) + Mo(uv, vec2f(0., -5.)));
+    let n = fbm(px / 7.0);
+    let warp = fbm(px / 30.0 + 4.0);
+    let veins = pow(1.0 - abs(2.0 * fbm(px / 20.0 + warp * 3.0) - 1.0), 5.0);
+    var c = mix(vec3f(0.55, 0.76, 0.92), vec3f(0.90, 0.97, 1.0), 0.40 * n + 0.60 * (1.0 - inner));
+    c += veins * 0.10;
+    c += (h21(floor(px)) - 0.5) * 0.07;
+    c += rim * vec3f(0.85, 0.95, 1.0) * 0.75;
+    c -= shade * vec3f(0.30, 0.18, 0.10);
+    c += sparkle(px, t, 0.02) * 0.9;
+    let a = m * 0.94;
+    return vec4f(clamp(c, vec3f(0.), vec3f(1.)) * a, a);
+}
+fn text_glow(uv: vec2f, m: f32) -> vec4f {
+    var g = 0.0;
+    for (var k = 0; k < 8; k++) {
+        let ang = f32(k) * 0.7854;
+        let d = vec2f(cos(ang), sin(ang)) * sc();
+        g += Mo(uv, d * 6.) + Mo(uv, d * 12.) + Mo(uv, d * 20.);
+    }
+    let a = g / 24.0 * (1.0 - m) * 0.28;
+    return vec4f(vec3f(0.45, 0.72, 1.0) * a, 0.0);
+}
+fn frost_cover(uv: vec2f, m: f32, t: f32) -> vec4f {
+    let px = uv * frame.size;
+    let R = 0.042 * frame.size.y;
+    var s = 0.0;
+    for (var k = 0; k < 12; k++) {
+        let ang = f32(k) * 0.5236 + 0.3;
+        let d = vec2f(cos(ang), sin(ang));
+        s += Mo(uv, d * R * 0.25) + Mo(uv, d * R * 0.50) + Mo(uv, d * R * 0.75) + Mo(uv, d * R);
+    }
+    let prox = clamp((1.0 - s / 48.0) * 2.3, 0.0, 1.0);
+    let warp = fbm(px / (0.03 * frame.size.y));
+    let crystal = fbm(px / (0.012 * frame.size.y) + warp * 2.5);
+    let veins = pow(1.0 - abs(2.0 * fbm(px / (0.02 * frame.size.y) + warp * 3.0) - 1.0), 4.0);
+    let amount = clamp(prox * 1.35 - 0.55 * crystal + 0.12 * veins, 0.0, 1.0);
+    let fa = smoothstep(0.0, 0.9, amount) * 0.88 * m;
+    var fc = mix(vec3f(0.66, 0.84, 0.96), vec3f(0.97, 0.99, 1.0), crystal + 0.3 * veins);
+    fc += sparkle(px, t, 0.015) * 0.9;
+    var res = vec4f(fc * fa, fa);
+    let veil = 0.05 * m;
+    res = over(res, vec4f(vec3f(0.80, 0.90, 1.0) * veil, veil));
+    let sweep = fract(t / 14.0) * 3.0 - 1.0;
+    let diag = uv.x * frame.size.x / frame.size.y * 0.8 + uv.y * 0.6;
+    let gloss = 0.10 * exp(-pow((diag - sweep) * 6.0, 2.0)) * m;
+    res = over(res, vec4f(vec3f(gloss), gloss * 0.6));
+    let g = Hgrad(uv, 2.5);
+    let lit = dot(g, normalize(vec2f(0.6, 0.8)));
+    let rim = clamp(lit * 3.0, 0.0, 1.0) * m;
+    let shade = clamp(-lit * 3.0, 0.0, 1.0) * m;
+    res = over(res, vec4f(vec3f(0.95, 0.99, 1.0) * rim * 0.7, rim * 0.7));
+    res = over(res, vec4f(vec3f(0.02, 0.05, 0.12) * shade * 0.4, shade * 0.4));
+    return res;
+}
+
+// Flakes of the interacting layer. They vanish once they touch a surface.
+fn flakes_mid(px: vec2f, t: f32) -> f32 {
+    let cw = frame.size.y / LS;
+    let lane0 = floor(px.x / cw);
+    let k0 = floor(px.y / cw - t * LSPEED - 0.5);
+    var acc = 0.0;
+    for (var a = -1; a <= 1; a++) {
+        for (var b = -1; b <= 1; b++) {
+            let id = vec2f(lane0 + f32(a), k0 + f32(b));
+            if (!flake_alive(id)) { continue; }
+            let r = flake_r(id);
+            let c = flake_center(id, t);
+            let d = length(px - c);
+            if (d > r + 1.5) { continue; }
+            if (support_dist(c, r + 0.5) <= r + 0.5) { continue; }
+            acc = max(acc, (1.0 - smoothstep(r * 0.30, r + 0.8, d)) * (0.65 + 0.35 * smoothstep(8.0, 3.5, r / sc())));
+        }
+    }
+    return acc;
+}
+// Decorative depth layers: 0 = far and small (hidden behind the objects),
+// 1 = near and blurry (in front).
+fn flakes_deco(uv: vec2f, t: f32, behind: f32) -> f32 {
+    let aspect = frame.size.x / frame.size.y;
+    var acc = 0.0;
+    for (var l = 0; l < 2; l++) {
+        let fl = f32(l);
+        let scale = select(46.0, 7.0, l == 1);
+        var p = vec2f(uv.x * aspect, uv.y) * scale;
+        p.y -= t * select(0.9, 0.5, l == 1);
+        p.x += sin(t * 0.5 + p.y * 0.5 + fl * 2.3) * 0.3 + t * 0.05;
+        let id = floor(p);
+        let f = fract(p) - 0.5;
+        let off = (vec2f(h21(id + 3.1), h21(id + 9.7)) - 0.5) * 0.6;
+        let d = length(f - off);
+        let keep = step(select(0.55, 0.8, l == 1), h21(id + 1.9));
+        let size = select(0.07, 0.15, l == 1);
+        let soft = select(0.35, 0.85, l == 1);
+        let fk = (1.0 - smoothstep(size * (1.0 - soft), size, d)) * keep;
+        acc += fk * select(0.20 * (1.0 - behind), 0.22, l == 1);
+    }
+    return acc;
+}
+
+fn foreground_present(st: vec4f, uv: vec2f) -> vec4f {
+    let t = frame.time;
+    let px = uv * frame.size;
+    let m = M(uv);
+    var res = vec4f(0.);
+
+    // 1. frosted glass
+    if (uv.y >= SPLIT_Y) {
+        res = over(res, text_glow(uv, m));
+        if (m > 0.004) { res = over(res, frost_text(uv, m, t)); }
+    } else if (m > 0.004) {
+        res = over(res, frost_cover(uv, m, t));
+    }
+
+    // 2. stored snow, lit as a lumpy height field
+    let h = pile_h(uv);
+    if (h > 0.04) {
+        let s = 2.6 / frame.size;
+        let gx = pile_h(uv + vec2f(s.x, 0.)) - pile_h(uv - vec2f(s.x, 0.));
+        let gy = pile_h(uv + vec2f(0., s.y)) - pile_h(uv - vec2f(0., s.y));
+        let n = normalize(vec3f(-gx * 2.6, -gy * 2.6, 1.0));
+        let L = normalize(vec3f(-0.45, -0.65, 0.65));
+        let diff = clamp(dot(n, L), 0.0, 1.0);
+        let contact = select(0.0, 1.0, Mo(uv, vec2f(0., 3. * sc())) > 0.5);
+        var c = mix(vec3f(0.50, 0.63, 0.85), vec3f(1.0, 0.99, 0.97), 0.25 + 0.85 * diff);
+        c = mix(c, vec3f(0.55, 0.68, 0.90), contact * 0.3);
+        c *= 0.96 + 0.08 * (fbm(px / 4.0) - 0.5);
+        c += sparkle(px, t, 0.04) * 0.8;
+        let a = smoothstep(0.30, 0.62, h);
+        res = over(res, vec4f(clamp(c, vec3f(0.), vec3f(1.)) * a, a));
+    }
+    if (st.g > 0.02) {
+        let q = fract(px / (4.0 * sc())) - 0.5;
+        let a = st.g * (1.0 - smoothstep(0.55, 0.95, length(q) * 2.0)) * 0.8;
+        res = over(res, vec4f(vec3f(0.96, 0.98, 1.0) * a, a));
+    }
+
+    // 3. falling flakes (never stored)
+    let behind = clamp(m + smoothstep(0.1, 0.6, h), 0.0, 1.0);
+    let f = flakes_mid(px, t) * 0.95 + flakes_deco(uv, t, behind);
+    res = vec4f(res.rgb + vec3f(0.92, 0.96, 1.0) * f, res.a);
+    return res;
+}
+"""

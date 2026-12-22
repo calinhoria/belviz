@@ -1,0 +1,52 @@
+version = 1
+name = "Aurora"
+fragment = """
+fn visualize(uv:vec2f)->vec3f {
+ let p=(uv-.5)*frame.size/frame.size.y;
+ let a=atan2(p.y,p.x);
+ let t=frame.time;
+ let r=length(p);
+ let energy=spectrum(u32(abs(a)*20.));
+ let radius=.235+.035*state(0u)+.047*frame.bass+.08*energy;
+ var col=vec3f(.002,.003,.014);
+ for(var i=0;i<6;i++) {
+   let f=f32(i);
+   let d=r-radius-.023*sin(5.*a+t+f*.42)-.014*cos(9.*a-1.6*t+f*.57);
+   let tint=.51+.49*cos(vec3f(0.,2.,4.)+a*2.+t*.4+f*.28);
+   col+=tint*.00064/(.0015+abs(d));
+ }
+ return col;
+}
+"""
+
+[script]
+init = """
+pulse = 0;
+phase = 0;
+energy = 0;
+"""
+beat = """
+pulse = 1;
+phase = phase + 0.35;
+"""
+frame = """
+pulse = pulse * pow(0.015, dt);
+energy = lerp(energy, bass, 1 - pow(0.002, dt));
+phase = phase + dt * 0.42;
+"""
+
+[feedback]
+decay = 0.964
+zoom = "0.35 + 0.65 * energy + 0.25 * pulse"
+rotation = "0.48 * sin(phase) + 0.2 * mid"
+warp = "0.055 + 0.12 * treble"
+bass_response = 0.4
+
+[[waveform]]
+type = "circular"
+radius = "0.16 + 0.025*pulse"
+amplitude = 0.045
+rotation = "phase"
+color = "#82FFE6"
+thickness = 2
+opacity = 0.8

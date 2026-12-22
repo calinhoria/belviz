@@ -1,0 +1,60 @@
+[workspace]
+members = ["editor/src-tauri"]
+resolver = "2"
+[package]
+name = "belviz"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+
+[dependencies]
+wgpu = "22.1"
+naga = { version = "22.1", features = ["spv-in","wgsl-out"] }
+shaderc = { version = "0.10", features = ["prefer-static-linking"], optional = true }
+winit = { version = "0.30", optional = true }
+pollster = "0.3"
+bytemuck = { version = "1", features = ["derive"] }
+serde = {version="1",features=["derive"]}
+toml = "0.8"
+toml_edit = "0.22"
+anyhow = "1"
+rodio = { version = "0.20", optional = true }
+rustfft = "6"
+fontdue = "0.9"
+image = { version = "0.25", default-features = false, features = ["png","jpeg","webp","bmp","tga","dds"] }
+lofty = "0.22"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[features]
+# The desktop player: a window and sound output. Programs that only draw use
+# `default-features = false` and play the sound themselves.
+default = ["player", "milkdrop"]
+player = ["dep:rodio", "dep:winit"]
+# Shaders of imported MilkDrop presets. Needs a C++ compiler; native presets do not use it.
+milkdrop = ["dep:shaderc"]
+
+[[bin]]
+name = "belviz"
+path = "src/main.rs"
+required-features = ["player"]
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev]
+opt-level = 1
+debug = 0
+
+[[example]]
+name = "compare_belviz"
+path = "tools/compare/belviz.rs"
+
+[[example]]
+name = "preview"
+path = "tools/preview.rs"
+
+[[example]]
+name = "host"
+path = "tools/host.rs"
