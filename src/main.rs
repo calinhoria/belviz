@@ -44,7 +44,7 @@ fn main() -> Result<()> {
             "--smoke-frames"=>{smoke=true;smoke_frames=args.next().context("missing frame count")?.parse()?;},
             "--smoke" => smoke = true,
             "--mute" => mute = true,
-            _ => anyhow::bail!("belviz [--preset FILE|FOLDER] [--audio FILE] [--auto] [--filter RULE] [--interval SECONDS] [--beat-sync] [--mute] [--smoke] | --import FILE.milk [--output FILE.belviz] | --effects | --export-effect NAME [--output FILE.wgsl]"),
+            _ => anyhow::bail!("belviz [--preset FILE|FOLDER] [--audio FILE|FOLDER] [--auto] [--filter RULE] [--interval SECONDS] [--beat-sync] [--mute] [--smoke] | --import FILE.milk [--output FILE.belviz] | --effects | --export-effect NAME [--output FILE.wgsl]"),
         }
     }
     if let Some(name) = export {
@@ -91,6 +91,23 @@ fn main() -> Result<()> {
         options.interval.is_finite() && options.interval > 0. && smoke_frames > 0,
         "expected interval > 0 and a positive frame count"
     );
+    // The songs of a folder play one after another.
+    let mut songs = music.into_iter().collect::<Vec<_>>();
+    if let Some(folder) = songs.first().filter(|m| std::path::Path::new(m).is_dir()) {
+        let files = std::fs::read_dir(folder)?.flatten().map(|f| f.path());
+        let mut found: Vec<String> = files
+            .filter(|f| {
+                let ext = f.extension().unwrap_or_default().to_ascii_lowercase();
+                ["mp3", "flac", "wav", "ogg"].iter().any(|e| ext == *e)
+            })
+            .map(|f| f.to_string_lossy().into_owned())
+            .collect();
+        found.sort();
+        anyhow::ensure!(!found.is_empty(), "no songs in {folder}");
+        songs = found;
+    }
+    let (mut song, mut skip) = (0, false);
+    let music = songs.first().cloned();
     let events = EventLoop::new()?;
     let win = Arc::new(
         events.create_window(
@@ -136,7 +153,7 @@ fn main() -> Result<()> {
     }
     let mut list = Playlist::open(&path, d.clone(), cfg.format, options)?;
     list.set_track(track);
-    let player = music.as_deref().map(audio::Player::open).transpose()?;
+    let mut player = music.as_deref().map(audio::Player::open).transpose()?;
     // The picture still follows the sound: it is read before the volume.
     if let Some(p) = player.as_ref().filter(|_| mute) {
         p.sink.set_volume(0.);
@@ -180,6 +197,7 @@ fn main() -> Result<()> {
                                 p.sink.set_volume(if p.sink.volume() > 0. { 0. } else { 1. });
                             }
                         }
+                        Key::Character("n") => skip = songs.len() > 1,
                         Key::Character("f") => show_fps = !show_fps,
                         Key::Character("r") => list.select(0, 0.),
                         Key::Character("a") => list.toggle_auto(start.elapsed().as_secs_f32()),
@@ -199,6 +217,21 @@ fn main() -> Result<()> {
                     }
                     win.request_redraw();
                     let t = start.elapsed().as_secs_f32();
+                    if songs.len() > 1 && player.as_ref().is_some_and(|p| p.sink.empty()) {
+                        skip = true;
+                    }
+                    if std::mem::take(&mut skip) {
+                        song = (song + 1) % songs.len();
+                        match audio::Player::open(&songs[song]) {
+                            Ok(next) => {
+                                next.sink
+                                    .set_volume(player.as_ref().map_or(1., |p| p.sink.volume()));
+                                player = Some(next);
+                                list.set_track(belviz::Track::from_file(&songs[song]));
+                            }
+                            Err(e) => eprintln!("{}: {e:#}", songs[song]),
+                        }
+                    }
                     if let Some(p) = &player {
                         let levels = if let Some(block) = p.latest() {
                             sound.pcm = block.pcm;

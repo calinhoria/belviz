@@ -1,6 +1,7 @@
 use crate::{
     expr::{Expr, Inputs},
-    parse_rgb, Value,
+    cover::{Ink, Palette},
+    Value,
 };
 use crate::platform::files as disk;
 use anyhow::{anyhow, ensure, Context, Result};
@@ -207,7 +208,7 @@ pub struct Item {
     reference_height: Option<f32>,
     content: Content,
     params: [Expr; 8],
-    color: [f32; 3],
+    color: Ink,
     align: Align,
 }
 #[derive(Clone)]
@@ -295,7 +296,7 @@ impl Source {
             aspect: self.aspect,
             reference_height: self.reference_height,
             content,
-            color: parse_rgb(self.color.as_deref().unwrap_or("#FFFFFF"))?,
+            color: Ink::parse(self.color.as_deref().unwrap_or("#FFFFFF"))?,
             align: self.align,
             params: [
                 x.compile(names)?,
@@ -545,7 +546,7 @@ fn rasterize(
 }
 
 /// The picture at half its size, again and again down to a few pixels.
-fn smaller(image: &RgbaImage) -> Vec<RgbaImage> {
+pub(crate) fn smaller(image: &RgbaImage) -> Vec<RgbaImage> {
     let mut levels: Vec<RgbaImage> = vec![];
     loop {
         let from = levels.last().unwrap_or(image);
@@ -914,6 +915,7 @@ pub struct Layer {
     sampler: Sampler,
     sprites: Vec<Sprite>,
     track: Track,
+    palette: Palette,
     pos: u64,
     format: TextureFormat,
     mask: Option<(Texture, TextureView)>,
@@ -1043,6 +1045,7 @@ impl Layer {
             sampler,
             sprites,
             track: Track::default(),
+            palette: Palette::default(),
             pos: 0,
             format,
             mask: None,
@@ -1110,6 +1113,13 @@ impl Layer {
             s.single = false;
             s.looped = false;
         }
+    }
+    /// Whether a text takes its colour from the cover.
+    pub fn wants_cover(&self) -> bool {
+        self.sprites.iter().any(|s| !matches!(s.item.color, Ink::Own(_)))
+    }
+    pub fn set_palette(&mut self, palette: &Palette) {
+        self.palette = palette.clone();
     }
     pub fn position(&mut self, seconds: u64) {
         if seconds == self.pos {
@@ -1255,7 +1265,7 @@ impl Layer {
                 Align::Right => -0.5 * iw * k,
             };
             let (sa, ca) = angle.sin_cos();
-            let [r, g, b] = s.item.color;
+            let [r, g, b] = s.item.color.of(&self.palette);
             let data = [
                 x + ca * shift / w,
                 y + sa * shift / h,
@@ -1352,7 +1362,7 @@ impl Layer {
 }
 
 /// The square in the middle of a picture.
-fn middle(picture: &Arc<RgbaImage>) -> Arc<RgbaImage> {
+pub(crate) fn middle(picture: &Arc<RgbaImage>) -> Arc<RgbaImage> {
     let (w, h) = picture.dimensions();
     if w == h {
         return picture.clone();

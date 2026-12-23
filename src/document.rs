@@ -229,13 +229,11 @@ impl Document {
     /// Texture files missing from `parent`, as (source, destination) pairs.
     fn texture_copies(&self, parent: &Path) -> Result<Vec<(PathBuf, PathBuf)>> {
         let mut files = Vec::new();
-        let texture = self
-            .foreground
-            .as_ref()
-            .and_then(|fg| fg.texture.as_deref());
+        let texture = self.foreground.iter().flat_map(|fg| [&fg.texture, &fg.cover]);
+        let texture = texture.flatten().map(String::as_str);
         let shaders = self.effect.iter().filter_map(|fx| fx.shader.as_deref());
         let scene = self.scene.iter().flat_map(|s| s.files());
-        for texture in texture.into_iter().chain(shaders).chain(scene) {
+        for texture in texture.chain(shaders).chain(scene) {
             let text = Path::new(texture);
             if text.is_relative() && !texture.split(['/', '\\']).any(|p| p == "..") {
                 let src = self.root.join(text);

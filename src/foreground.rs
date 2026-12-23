@@ -12,7 +12,9 @@
 //! and `sprites` small things are placed by `sprite(i)` and coloured by `sprite_light()`.
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
-use std::path::Path;
+use crate::cover::{Palette, INKS};
+use image::RgbaImage;
+use std::{path::Path, sync::Arc};
 use wgpu::*;
 
 const HELPER: &str = r#"
@@ -29,6 +31,27 @@ fn fg_media(p: vec2f) -> f32 {
 fn fg_tex(p: vec2f) -> vec4f {
     return textureSampleLevel(fg_user_tex, fg_sampler, clamp(p, vec2f(0.0), vec2f(1.0)), 0.0);
 }
+@group(0) @binding(5) var fg_cover_now: texture_2d<f32>;
+@group(0) @binding(6) var fg_cover_old: texture_2d<f32>;
+@group(0) @binding(7) var fg_ink_tex: texture_2d<f32>;
+fn fg_cover_of(t: texture_2d<f32>, p: vec2f, wide: f32) -> vec3f {
+    let level = log2(max(wide * f32(textureDimensions(t).x), 1.));
+    return textureSampleLevel(t, fg_sampler, clamp(p, vec2f(0.0), vec2f(1.0)), level).rgb;
+}
+/// The song's cover, a square, in linear colours; `wide` is the part of it that is averaged,
+/// 0 for a sharp picture. A new song's cover fades in.
+fn fg_cover(p: vec2f, wide: f32) -> vec3f {
+    let fade = textureLoad(fg_ink_tex, vec2i(6, 0), 0).a;
+    let now = fg_cover_of(fg_cover_now, p, wide);
+    if (fade > 0.998) { return now; }
+    return mix(fg_cover_of(fg_cover_old, p, wide), now, fade);
+}
+/// The cover's main colours, 0 to 5, the most striking first: `fg_ink` can be read on black,
+/// `fg_own` is as the cover has it. Its w is how much of the cover it takes, and of `fg_own`
+/// how far down it lies.
+fn fg_ink(i: u32) -> vec4f { return textureLoad(fg_ink_tex, vec2i(i32(min(i, 5u)), 0), 0); }
+fn fg_own(i: u32) -> vec4f { return textureLoad(fg_ink_tex, vec2i(i32(min(i, 5u)), 1), 0); }
+fn fg_light() -> vec3f { return textureLoad(fg_ink_tex, vec2i(7, 0), 0).rgb; }
 "#;
 pub(crate) const COMPOSITE: &str = r#"
 @group(0) @binding(0) var fg_out_tex: texture_2d<f32>;
@@ -51,6 +74,9 @@ pub struct Source {
     pub shader: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub texture: Option<String>,
+    /// The picture of a song without a cover, for a shader with `fg_cover` or `fg_ink`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cover: Option<String>,
     /// Drawn this many times smaller than the screen and enlarged, 1 to 8: for soft light.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub coarse: Option<u32>,
@@ -71,6 +97,7 @@ pub struct Source {
 pub struct Config {
     shader: String,
     texture: Option<String>,
+    cover: Option<String>,
     coarse: u32,
     areas: Vec<[f32; 4]>,
     soft_areas: Vec<[f32; 4]>,
@@ -80,15 +107,21 @@ pub struct Config {
     /// The function that draws it.
     entry: &'static str,
 }
-type Parts<'a> = (&'a str, Option<&'a str>, u32, String);
+type Files<'a> = (Option<&'a str>, Option<&'a str>);
+type Parts<'a> = (&'a str, Files<'a>, u32, String);
 impl Config {
     /// What a running layer cannot change.
-    pub fn parts(&self) -> Parts {
+    pub fn parts(&self) -> Parts<'_> {
         let rest = format!(
             "{:?}{:?}{}{:?}",
             self.areas, self.soft_areas, self.sprites, self.place
         );
-        (&self.shader, self.texture.as_deref(), self.coarse, rest)
+        (
+            &self.shader,
+            (self.texture.as_deref(), self.cover.as_deref()),
+            self.coarse,
+            rest,
+        )
     }
     /// The soft part as a layer of its own.
     fn soft(&self) -> Option<Self> {
@@ -118,7 +151,7 @@ impl Source {
             self.shader.contains("fn foreground("),
             "foreground shader must define fn foreground(uv: vec2f) -> vec4f"
         );
-        if let Some(texture) = &self.texture {
+        for texture in [&self.texture, &self.cover].into_iter().flatten() {
             ensure!(
                 !texture.is_empty() && texture.len() <= 1024 && !texture.contains('\0'),
                 "invalid foreground texture path"
@@ -150,6 +183,7 @@ impl Source {
         Ok(Config {
             shader: self.shader,
             texture: self.texture,
+            cover: self.cover,
             coarse,
             areas,
             soft_areas,
@@ -251,6 +285,151 @@ pub struct Layer {
     history: Option<History>,
     /// What `paint` draws with.
     group: Option<BindGroup>,
+    cover: Cover,
+}
+/// The song's cover and its colours, and those of the song before while they fade.
+struct Cover {
+    wanted: bool,
+    fallback: Option<Arc<RgbaImage>>,
+    picture: Option<Arc<RgbaImage>>,
+    palette: Palette,
+    before: Palette,
+    /// Waits for `prepare` to go to the graphics chip.
+    fresh: bool,
+    fade: f32,
+    now: TextureView,
+    old: TextureView,
+    inks: TextureView,
+    inks_texture: Texture,
+}
+/// Frames that a cover takes to fade in.
+const FADE: f32 = 40.;
+/// The largest side of a cover.
+const COVER: u32 = 1024;
+impl Cover {
+    fn new(d: &Device, config: &Config, root: &Path) -> Result<Self> {
+        let wanted = ["fg_cover", "fg_ink", "fg_own", "fg_light"]
+            .iter()
+            .any(|f| config.shader.contains(f));
+        let read = |name: &String| -> Result<_> {
+            let path = root.join(name);
+            let bytes = crate::platform::files::read(&path);
+            let image = bytes.map_err(Into::into).and_then(|b| crate::media::decode(&b));
+            Ok(Arc::new(image.with_context(|| path.display().to_string())?))
+        };
+        let fallback = config.cover.as_ref().filter(|_| wanted).map(read);
+        let blank = Self::texture(d, "No cover", [1, 1], 1).create_view(&Default::default());
+        let again = Self::texture(d, "No cover", [1, 1], 1).create_view(&Default::default());
+        let inks_texture = Self::texture(d, "Cover colours", [8, 2], 1);
+        Ok(Self {
+            wanted,
+            fallback: fallback.transpose()?,
+            picture: None,
+            palette: Palette::default(),
+            before: Palette::default(),
+            fresh: true,
+            fade: 1.,
+            now: blank,
+            old: again,
+            inks: inks_texture.create_view(&Default::default()),
+            inks_texture,
+        })
+    }
+    fn texture(d: &Device, label: &str, [width, height]: [u32; 2], levels: u32) -> Texture {
+        d.create_texture(&TextureDescriptor {
+            label: Some(label),
+            size: Extent3d {
+                width,
+                height,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: levels,
+            sample_count: 1,
+            dimension: TextureDimension::D2,
+            format: TextureFormat::Rgba8UnormSrgb,
+            usage: TextureUsages::TEXTURE_BINDING | TextureUsages::COPY_DST,
+            view_formats: &[],
+        })
+    }
+    fn write(q: &Queue, texture: &Texture, level: u32, [width, height]: [u32; 2], data: &[u8]) {
+        q.write_texture(
+            ImageCopyTexture {
+                mip_level: level,
+                ..texture.as_image_copy()
+            },
+            data,
+            ImageDataLayout {
+                offset: 0,
+                bytes_per_row: Some(4 * width),
+                rows_per_image: None,
+            },
+            Extent3d {
+                width,
+                height,
+                depth_or_array_layers: 1,
+            },
+        );
+    }
+    fn set(&mut self, picture: Option<Arc<RgbaImage>>, palette: &Palette) {
+        if !self.wanted || (self.picture.is_some() && self.picture == picture) {
+            return;
+        }
+        // Nothing to fade from before the first one.
+        self.fade = if self.picture.is_some() { 0. } else { 1. };
+        self.before = std::mem::replace(&mut self.palette, palette.clone());
+        self.picture = picture;
+        self.fresh = true;
+    }
+    fn prepare(&mut self, d: &Device, q: &Queue) {
+        if !self.wanted {
+            return;
+        }
+        if std::mem::take(&mut self.fresh) {
+            if let Some(picture) = &self.picture {
+                let mut image = crate::media::middle(picture);
+                if image.width() > COVER {
+                    image = Arc::new(image::imageops::thumbnail(&*image, COVER, COVER));
+                }
+                let mut levels = vec![];
+                levels.extend(crate::media::smaller(&image));
+                let size = |i: &RgbaImage| [i.width(), i.height()];
+                let count = 1 + levels.len() as u32;
+                let texture = Self::texture(d, "Cover", size(&image), count);
+                Self::write(q, &texture, 0, size(&image), &image);
+                for (i, level) in levels.iter().enumerate() {
+                    Self::write(q, &texture, i as u32 + 1, size(level), level);
+                }
+                let view = texture.create_view(&Default::default());
+                self.old = std::mem::replace(&mut self.now, view);
+            }
+        } else if self.fade >= 1. {
+            return;
+        } else {
+            self.fade = (self.fade + 1. / FADE).min(1.);
+        }
+        let t = self.fade * self.fade * (3. - 2. * self.fade);
+        let p = self.before.mix(&self.palette, t);
+        let byte = |v: f32| (v.clamp(0., 1.) * 255.).round() as u8;
+        // The texture holds sRGB, as pictures do.
+        let color = |c: [f32; 3], a: f32| {
+            let [r, g, b] = c.map(|v| {
+                byte(if v <= 0.0031308 {
+                    v * 12.92
+                } else {
+                    1.055 * v.powf(1. / 2.4) - 0.055
+                })
+            });
+            [r, g, b, byte(a)]
+        };
+        let mut data = [[0u8; 4]; 16];
+        for i in 0..INKS {
+            data[i] = color(p.ink[i], p.share[i]);
+            data[8 + i] = color(p.own[i], p.place[i]);
+        }
+        data[6] = [0, 0, 0, byte(t)];
+        data[7] = color(p.light, 1.);
+        Self::write(q, &self.inks_texture, 0, [8, 2], &data.concat());
+    }
 }
 impl Layer {
     pub fn new(d: &Device, format: TextureFormat, config: &Config, root: &Path) -> Result<Self> {
@@ -304,6 +483,36 @@ impl Layer {
                 },
                 BindGroupLayoutEntry {
                     binding: 4,
+                    visibility: ShaderStages::VERTEX_FRAGMENT,
+                    ty: BindingType::Texture {
+                        sample_type: TextureSampleType::Float { filterable: true },
+                        view_dimension: TextureViewDimension::D2,
+                        multisampled: false,
+                    },
+                    count: None,
+                },
+                BindGroupLayoutEntry {
+                    binding: 5,
+                    visibility: ShaderStages::VERTEX_FRAGMENT,
+                    ty: BindingType::Texture {
+                        sample_type: TextureSampleType::Float { filterable: true },
+                        view_dimension: TextureViewDimension::D2,
+                        multisampled: false,
+                    },
+                    count: None,
+                },
+                BindGroupLayoutEntry {
+                    binding: 6,
+                    visibility: ShaderStages::VERTEX_FRAGMENT,
+                    ty: BindingType::Texture {
+                        sample_type: TextureSampleType::Float { filterable: true },
+                        view_dimension: TextureViewDimension::D2,
+                        multisampled: false,
+                    },
+                    count: None,
+                },
+                BindGroupLayoutEntry {
+                    binding: 7,
                     visibility: ShaderStages::VERTEX_FRAGMENT,
                     ty: BindingType::Texture {
                         sample_type: TextureSampleType::Float { filterable: true },
@@ -467,6 +676,7 @@ impl Layer {
             address_mode_v: AddressMode::ClampToEdge,
             mag_filter: FilterMode::Linear,
             min_filter: FilterMode::Linear,
+            mipmap_filter: FilterMode::Linear,
             ..Default::default()
         });
         let zero = d.create_texture(&TextureDescriptor {
@@ -530,7 +740,22 @@ impl Layer {
             pending_texture: texture_pixels,
             history: None,
             group: None,
+            cover: Cover::new(d, config, root)?,
         })
+    }
+    /// Whether the shader draws with the cover or its colours.
+    pub fn wants_cover(&self) -> bool {
+        self.cover.wanted
+    }
+    /// The picture for a song without a cover.
+    pub fn fallback_cover(&self) -> Option<Arc<RgbaImage>> {
+        self.cover.fallback.clone()
+    }
+    pub fn set_cover(&mut self, picture: Option<Arc<RgbaImage>>, palette: &Palette) {
+        if let Some(soft) = &mut self.soft {
+            soft.set_cover(picture.clone(), palette);
+        }
+        self.cover.set(picture, palette);
     }
     /// Drop the stored state, for example deposits made on the previous cover.
     pub fn reset(&mut self) {
@@ -601,6 +826,7 @@ impl Layer {
         mask: Option<&TextureView>,
     ) {
         self.size = size;
+        self.cover.prepare(d, q);
         if let Some(soft) = &mut self.soft {
             soft.prepare(d, q, enc, size, uniform, mask);
         }
@@ -648,6 +874,18 @@ impl Layer {
                     BindGroupEntry {
                         binding: 4,
                         resource: BindingResource::TextureView(&self.user_view),
+                    },
+                    BindGroupEntry {
+                        binding: 5,
+                        resource: BindingResource::TextureView(&self.cover.now),
+                    },
+                    BindGroupEntry {
+                        binding: 6,
+                        resource: BindingResource::TextureView(&self.cover.old),
+                    },
+                    BindGroupEntry {
+                        binding: 7,
+                        resource: BindingResource::TextureView(&self.cover.inks),
                     },
                 ],
             })
@@ -704,6 +942,18 @@ impl Layer {
                     binding: 4,
                     resource: BindingResource::TextureView(&self.user_view),
                 },
+                BindGroupEntry {
+                    binding: 5,
+                    resource: BindingResource::TextureView(&self.cover.now),
+                },
+                BindGroupEntry {
+                    binding: 6,
+                    resource: BindingResource::TextureView(&self.cover.old),
+                },
+                BindGroupEntry {
+                    binding: 7,
+                    resource: BindingResource::TextureView(&self.cover.inks),
+                },
             ],
         });
         {
@@ -747,6 +997,18 @@ impl Layer {
                     BindGroupEntry {
                         binding: 4,
                         resource: BindingResource::TextureView(&self.user_view),
+                    },
+                    BindGroupEntry {
+                        binding: 5,
+                        resource: BindingResource::TextureView(&self.cover.now),
+                    },
+                    BindGroupEntry {
+                        binding: 6,
+                        resource: BindingResource::TextureView(&self.cover.old),
+                    },
+                    BindGroupEntry {
+                        binding: 7,
+                        resource: BindingResource::TextureView(&self.cover.inks),
                     },
                 ],
             })

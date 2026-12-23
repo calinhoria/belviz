@@ -2,6 +2,7 @@
 //! [--start SECONDS] [--video SECONDS] [--time FRAMES]. AUDIO is decoded with ffmpeg; `-` uses a
 //! synthetic beat. [--title T] [--artist A] [--duration SECONDS] [--position SECONDS] give it a song that
 //! goes on from that position; [--pause SECONDS] stops it, and its sound, then.
+//! [--cover FILE] is its cover; [--next SECONDS] [--next-cover FILE] goes on to another song.
 use anyhow::{ensure, Context, Result};
 use belviz::{Preset, Renderer, Stereo, Track};
 use std::{
@@ -51,6 +52,7 @@ fn main() -> Result<()> {
     let (mut at, mut size, mut start, mut video, mut timing) =
         (vec![3f32], [1920u32, 1080u32], 30f32, 0f32, 0usize);
     let (mut track, mut position, mut pause) = (Track::default(), 0f32, f32::MAX);
+    let (mut next, mut change) = (Track::default(), f32::MAX);
     for pair in args[3..].chunks(2) {
         let value = pair.get(1).context("missing option value")?;
         match pair[0].as_str() {
@@ -61,6 +63,9 @@ fn main() -> Result<()> {
             }
             "--title" => track.title = value.clone(),
             "--artist" => track.artist = value.clone(),
+            "--cover" => track.set_cover(&std::fs::read(value)?)?,
+            "--next-cover" => next.set_cover(&std::fs::read(value)?)?,
+            "--next" => change = value.parse()?,
             "--duration" => track.duration = Some(value.parse()?),
             "--position" => position = value.parse()?,
             "--pause" => pause = value.parse()?,
@@ -150,6 +155,14 @@ fn main() -> Result<()> {
     let mut cpu = Vec::new();
     for frame in 0..frames {
         let now = frame as f32 / 60.;
+        if now >= change {
+            change = f32::MAX;
+            next.title = "The Next Song".into();
+            next.artist = track.artist.clone();
+            next.duration = Some(200);
+            position = -now;
+            renderer.set_track(&next);
+        }
         renderer.set_track_position((position + now.min(pause)) as u64);
         renderer.set_playing(now < pause);
         let chunk = pcm.chunks_exact(1600).nth(frame).filter(|_| now < pause);

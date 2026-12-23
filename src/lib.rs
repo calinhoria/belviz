@@ -1,4 +1,5 @@
 mod check;
+mod cover;
 pub use check::ShaderProblem;
 mod custom;
 mod nation;
@@ -612,11 +613,29 @@ impl Renderer {
         if let Some(layer) = &mut self.media {
             layer.set_track(track);
         }
+        self.set_cover(track.cover.clone());
         if let Some(layer) = &mut self.foreground {
             layer.reset();
         }
         if let Some(layer) = &mut self.effects {
             layer.reset();
+        }
+    }
+    /// Give the cover, or the preset's own picture without one, to what is drawn from it.
+    fn set_cover(&mut self, cover: Option<std::sync::Arc<image::RgbaImage>>) {
+        let foreground = self.foreground.as_mut().filter(|f| f.wants_cover());
+        let media = self.media.as_mut().filter(|m| m.wants_cover());
+        if foreground.is_none() && media.is_none() {
+            return;
+        }
+        let picture = cover.or_else(|| foreground.as_ref().and_then(|f| f.fallback_cover()));
+        let picture = picture.filter(|p| p.width().min(p.height()) > 0);
+        let palette = picture.as_deref().map(cover::Palette::of).unwrap_or_default();
+        if let Some(layer) = media {
+            layer.set_palette(&palette);
+        }
+        if let Some(layer) = foreground {
+            layer.set_cover(picture, &palette);
         }
     }
     pub fn set_track_position(&mut self, seconds: u64) {
@@ -916,7 +935,7 @@ impl Renderer {
             foreground,
             scene,
         ) = made?;
-        Ok(Self {
+        let mut made = Self {
             masks,
             bars,
             stereo: None,
@@ -966,7 +985,9 @@ impl Renderer {
             window: [0.; 2],
             output_format: format,
             geometry_data: Box::new([0.; live::GEOMETRY]),
-        })
+        };
+        made.set_cover(None);
+        Ok(made)
     }
     pub fn draw(
         &mut self,
