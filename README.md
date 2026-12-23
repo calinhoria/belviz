@@ -36,9 +36,13 @@ list.draw(&device, &queue, &view, [width, height], time, sound.frame(time));
 
 Playerul acceptă și un dosar: `cargo run -- --preset presets/themes`.
 
+## Panouri frontale
+
+`presets/panels` sunt treizeci de panouri văzute drept din față, pentru un ecran montat într-un amplificator: ace, afișaj fluorescent, osciloscop, tuburi nixie, tablă cu clapete, receiver, casetofon, magnetofon, amplificator auriu, egalizator, steampunk, cyberpunk, radio vechi, mecanism de ceas, sintetizator de buzunar, tonomat, carlingă de avion, pinball, sonar de submarin, sintetizator modular și cinci casetofoane auto: 1960, 1985, 1998, cupru și tuning. Ultimele cinci sunt simple, pe fond negru, desenate numai din cod: inel, panglică, puncte, capsule și ceas. Fiecare arată piesa, progresul și starea redare/pauză. Un preset poate citi `song_playing` (1 cât timp cântă), `level_left` și `level_right` (nivelul fiecărui canal) și `wave_start` (de unde se citește `wave()` ca forma de undă să stea pe loc). La un text cu `scroll_step`, `scroll_loop = "  ***  "` îl face să se rotească literă cu literă, fără pauză.
+
 ## Scene cu program propriu
 
-`[scene]` dă presetului propriul program WGSL, cu buffere, texturi și treceri de calcul sau desen, rulate în ordine înaintea fundalului. Funcția `visualize` citește texturile făcute de ele. Exemple complete, pentru plăci video rapide: `presets/scenes/fountain.belviz`, o fântână cu 40 de jeturi, și `presets/scenes/discoball.belviz`, un glob cu oglinzi, lasere și fum, calculat în întregime.
+`[scene]` dă presetului propriul program WGSL, cu buffere, texturi și treceri de calcul sau desen, rulate în ordine înaintea fundalului. Funcția `visualize` citește texturile făcute de ele. Exemple complete, pentru plăci video rapide: `presets/scenes/fountain.belviz`, o fântână cu 40 de jeturi, și `presets/scenes/discoball.belviz`, un glob cu oglinzi, lasere și fum, și `presets/scenes/paintorb.belviz`, o sferă de vopsea în apă din care iese forma de undă. Alte cinci: `liquidmetal` (metal lichid), `plasmaglobe` (glob cu plasmă), `teslacoils` (bobine Tesla), `oldradio` (un radio vechi) și `hifi` (receiver, amplificator și pick-up). A noua, `marbles`, e o mașină cu bile. Doar fântâna, radioul și stația hi-fi folosesc imagini.
 
 ```sh
 cargo run --release -- --audio "/cale/piesa.flac" --preset presets/scenes/fountain.belviz

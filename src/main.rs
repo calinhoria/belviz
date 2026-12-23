@@ -16,6 +16,7 @@ fn main() -> Result<()> {
     let mut options = playlist::Options::default();
     let mut smoke_frames = 30u64;
     let mut smoke = false;
+    let mut mute = false;
     let mut import = None;
     let mut export = None;
     let mut output = None;
@@ -42,7 +43,8 @@ fn main() -> Result<()> {
             "--interval"=>options.interval=args.next().context("missing interval")?.parse()?,
             "--smoke-frames"=>{smoke=true;smoke_frames=args.next().context("missing frame count")?.parse()?;},
             "--smoke" => smoke = true,
-            _ => anyhow::bail!("belviz [--preset FILE|FOLDER] [--audio FILE] [--auto] [--filter RULE] [--interval SECONDS] [--beat-sync] [--smoke] | --import FILE.milk [--output FILE.belviz] | --effects | --export-effect NAME [--output FILE.wgsl]"),
+            "--mute" => mute = true,
+            _ => anyhow::bail!("belviz [--preset FILE|FOLDER] [--audio FILE] [--auto] [--filter RULE] [--interval SECONDS] [--beat-sync] [--mute] [--smoke] | --import FILE.milk [--output FILE.belviz] | --effects | --export-effect NAME [--output FILE.wgsl]"),
         }
     }
     if let Some(name) = export {
@@ -135,6 +137,10 @@ fn main() -> Result<()> {
     let mut list = Playlist::open(&path, d.clone(), cfg.format, options)?;
     list.set_track(track);
     let player = music.as_deref().map(audio::Player::open).transpose()?;
+    // The picture still follows the sound: it is read before the volume.
+    if let Some(p) = player.as_ref().filter(|_| mute) {
+        p.sink.set_volume(0.);
+    }
     let start = Instant::now();
     let mut sound = belviz::sound::Frame::default();
     let mut title = String::new();
@@ -167,6 +173,11 @@ fn main() -> Result<()> {
                                 } else {
                                     p.sink.pause()
                                 }
+                            }
+                        }
+                        Key::Character("m") => {
+                            if let Some(p) = &player {
+                                p.sink.set_volume(if p.sink.volume() > 0. { 0. } else { 1. });
                             }
                         }
                         Key::Character("f") => show_fps = !show_fps,
@@ -211,6 +222,7 @@ fn main() -> Result<()> {
                             let view = frame.texture.create_view(&Default::default());
                             if let Some(p) = &player {
                                 list.set_track_position(p.sink.get_pos().as_secs());
+                                list.set_playing(!p.sink.is_paused() && !p.sink.empty());
                             }
                             list.set_fps_overlay(measured.filter(|_| show_fps), win.scale_factor());
                             list.draw(&d, &q, &view, [cfg.width, cfg.height], t, &sound);

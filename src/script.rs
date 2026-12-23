@@ -100,6 +100,12 @@ pub struct Runtime {
     pub detector: BeatDetector,
     /// Seconds into the song playing and its length, as `song_position` and `song_duration`.
     pub song: [f32; 2],
+    /// Seen as `song_playing`, 0 or 1.
+    pub paused: bool,
+    /// How loud the left and right channels are, as `level_left` and `level_right`.
+    pub loud: [f32; 2],
+    /// Seen as `wave_start`.
+    pub wave_start: f32,
 }
 #[derive(Clone)]
 pub struct BeatDetector {
@@ -183,6 +189,8 @@ impl Runtime {
         input.set_clock(fps, progress);
         input.set_now(crate::now::local());
         input.set_song(self.song);
+        input.set_playing(!self.paused, self.loud);
+        input.set_wave_start(self.wave_start);
         if let Some(levels) = levels {
             input.set_levels(levels);
         }

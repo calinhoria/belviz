@@ -133,6 +133,7 @@ pub struct Playlist {
     loading: bool,
     track: Track,
     position: u64,
+    playing: bool,
     overlay: (Option<f32>, f64),
     messages: Vec<String>,
 }
@@ -195,6 +196,7 @@ impl Playlist {
             loading: false,
             track: Track::default(),
             position: 0,
+            playing: true,
             overlay: (None, 1.),
             messages,
         };
@@ -241,6 +243,10 @@ impl Playlist {
     /// Seconds played of the song.
     pub fn set_track_position(&mut self, seconds: u64) {
         self.position = seconds;
+    }
+    /// Whether the song plays (it does by default), for presets that show it.
+    pub fn set_playing(&mut self, playing: bool) {
+        self.playing = playing;
     }
     /// None hides the frame rate (default).
     pub fn set_fps_overlay(&mut self, fps: Option<f32>, scale_factor: f64) {
@@ -387,9 +393,11 @@ impl Playlist {
                 self.schedule(time);
             }
         }
+        let playing = self.playing;
         let current = &mut self.current.renderer;
         current.set_fps_overlay(fps, scale);
         current.set_track_position(position);
+        current.set_playing(playing);
         match &sound.stereo {
             Some(st) => current.set_stereo_waveform(&sound.pcm, st),
             None => current.set_waveform(&sound.pcm),

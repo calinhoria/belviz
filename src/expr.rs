@@ -24,6 +24,10 @@ pub const BUILTINS: &[&str] = &[
     "month_day",
     "song_position",
     "song_duration",
+    "song_playing",
+    "level_left",
+    "level_right",
+    "wave_start",
 ];
 
 // MilkDrop rand(n) returns an integer in [0,n). A separate generator per
@@ -140,7 +144,7 @@ fn truth(v: f32) -> bool {
 }
 
 pub struct Inputs<'a> {
-    values: [f32; 22],
+    values: [f32; 26],
     pub vars: [f32; VARS],
     bands: &'a [f32; 64],
 }
@@ -156,6 +160,14 @@ impl<'a> Inputs<'a> {
     /// Seconds into the song playing and its length, 0 when unknown.
     pub fn set_song(&mut self, song: [f32; 2]) {
         self.values[20..22].copy_from_slice(&song);
+    }
+    /// Whether the song plays, and how loud its left and right channels are just now (RMS, 0 to 1).
+    pub fn set_playing(&mut self, playing: bool, [left, right]: [f32; 2]) {
+        self.values[22..25].copy_from_slice(&[playing as u8 as f32, left, right]);
+    }
+    /// Where a picture of `wave()` starts to stand still; see `wave_start` in lib.rs.
+    pub fn set_wave_start(&mut self, sample: f32) {
+        self.values[25] = sample;
     }
     /// The last one holds the weekday and, eight to a day, the day of the month.
     pub fn clock(&self) -> [f32; 4] {
@@ -230,6 +242,10 @@ impl<'a> Inputs<'a> {
                 0.,
                 0.,
                 1.,
+                0.,
+                0.,
+                1.,
+                0.,
                 0.,
                 0.,
             ],

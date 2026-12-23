@@ -15,5 +15,27 @@ BelViz is licensed under the GPL-3.0 (see `LICENSE`). It contains or follows the
 ## Fountain scene
 
 `presets/scenes/fountain/skyline.jpg` is made from "Shanghai Bund" of Poly Haven
-(https://polyhaven.com/a/shanghai_bund), CC0: cropped and put out of focus. The film curve
-in `presets/scenes/fountain.belviz` and `presets/scenes/discoball.belviz` is Krzysztof Narkowicz's fit of ACES (CC0).
+(https://polyhaven.com/a/shanghai_bund), CC0: cropped and put out of focus.
+
+## Old radio and hi-fi scenes
+
+The wood in `presets/scenes/hifi` is "Walnut Veneer" from Poly Haven (https://polyhaven.com/a/walnut_veneer), CC0, made
+smaller. The woods and the speaker cloth in `presets/scenes/oldradio` were generated with ChatGPT for this project.
+
+## Front panels
+
+The panels, lamps and nixie digits in `presets/panels` were generated with ChatGPT for this project. Their fonts are
+under the SIL OFL 1.1, with the license beside each. Most are changed copies under names of their own, with small
+letters drawn as capitals: BelVizMeter from Montserrat, BelVizScope from IBM Plex Mono, BelVizCopper from Poppins,
+BelVizFlap from Barlow Condensed, BelVizDial from Figtree, BelVizDeck and BelVizTime from Work Sans, BelVizMarker from
+Caveat Brush, BelVizReel from Archivo, BelVizGold from Jost, BelVizDots from Doto, BelVizBrass from
+League Spartan, BelVizBlade, BelVizGrid and BelVizTicks from Oxanium, BelVizStation from Lato, BelVizWatch from Quicksand,
+BelVizPocket from Outfit, BelVizJuke from Anton, BelVizFlight from Public Sans, BelVizArcade from Bangers, BelVizScore
+from Rubik, BelVizDeep from Mulish (also the numbers on the pinball drums), BelVizPatch from Manrope, BelVizCruise from
+Nunito Sans, BelVizTape from Doto, BelVizTapeTime from DSEG7, BelVizOcean from Sora, BelVizCopper2 from Urbanist,
+BelVizRace from Saira, BelVizRing from Red Hat Display, BelVizRibbon from Albert Sans, BelVizPoint and BelVizPointWide
+from Plus Jakarta Sans, BelVizCandy from Nunito, and BelVizWatchFine and BelVizWatchTime from Hanken Grotesk.
+
+## Film curve
+
+The scenes in `presets/scenes`, except the paint orb, use Krzysztof Narkowicz's fit of ACES (CC0).

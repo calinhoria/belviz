@@ -1,8 +1,9 @@
 //! Render a preset offscreen: PRESET AUDIO|-|silence OUTPUT_PREFIX [--at 2,5] [--size 1920x1080]
 //! [--start SECONDS] [--video SECONDS] [--time FRAMES]. AUDIO is decoded with ffmpeg; `-` uses a
-//! synthetic beat.
+//! synthetic beat. [--title T] [--artist A] [--duration SECONDS] [--position SECONDS] give it a song that
+//! goes on from that position; [--pause SECONDS] stops it, and its sound, then.
 use anyhow::{ensure, Context, Result};
-use belviz::{Preset, Renderer, Stereo};
+use belviz::{Preset, Renderer, Stereo, Track};
 use std::{
     io::Write,
     process::{Command, Stdio},
@@ -49,6 +50,7 @@ fn main() -> Result<()> {
     ensure!(args.len() >= 3, "expected PRESET AUDIO|-|silence OUTPUT");
     let (mut at, mut size, mut start, mut video, mut timing) =
         (vec![3f32], [1920u32, 1080u32], 30f32, 0f32, 0usize);
+    let (mut track, mut position, mut pause) = (Track::default(), 0f32, f32::MAX);
     for pair in args[3..].chunks(2) {
         let value = pair.get(1).context("missing option value")?;
         match pair[0].as_str() {
@@ -57,6 +59,11 @@ fn main() -> Result<()> {
                 let (w, h) = value.split_once('x').context("expected WxH")?;
                 size = [w.parse()?, h.parse()?];
             }
+            "--title" => track.title = value.clone(),
+            "--artist" => track.artist = value.clone(),
+            "--duration" => track.duration = Some(value.parse()?),
+            "--position" => position = value.parse()?,
+            "--pause" => pause = value.parse()?,
             "--start" => start = value.parse()?,
             "--video" => video = value.parse()?,
             "--time" => timing = value.parse()?,
@@ -121,6 +128,7 @@ fn main() -> Result<()> {
         data
     };
     let mut renderer = pollster::block_on(Renderer::new(&d, format, &Preset::load(&args[0])?))?;
+    renderer.set_track(&track);
     let mut encoder = (video > 0.)
         .then(|| {
             Command::new("ffmpeg")
@@ -141,7 +149,10 @@ fn main() -> Result<()> {
     let mut times = Vec::new();
     let mut cpu = Vec::new();
     for frame in 0..frames {
-        let chunk = pcm.chunks_exact(1600).nth(frame);
+        let now = frame as f32 / 60.;
+        renderer.set_track_position((position + now.min(pause)) as u64);
+        renderer.set_playing(now < pause);
+        let chunk = pcm.chunks_exact(1600).nth(frame).filter(|_| now < pause);
         for ch in 0..2 {
             let x = &mut stereo.pcm[ch];
             x.copy_within(800.., 0);

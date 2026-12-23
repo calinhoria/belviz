@@ -579,6 +579,28 @@ pub struct Renderer {
     output_format: TextureFormat,
     geometry_data: Box<[f32; live::GEOMETRY]>,
 }
+/// The root of the mean square.
+fn loudness(pcm: &[f32; 2048]) -> f32 {
+    (pcm.iter().map(|v| v * v).sum::<f32>() / 2048.).sqrt()
+}
+/// The sample from which a picture of the wave stands still: where its bass rises through zero the
+/// steepest, in the first 560, which leaves 1488 to draw.
+fn wave_start(pcm: &[f32; 2048]) -> f32 {
+    const BASS: usize = 64;
+    let mut sum: f32 = pcm[..BASS].iter().sum();
+    let (mut start, mut steepest) = (0, 0.);
+    for i in 0..560 {
+        let next = sum + pcm[i + BASS] - pcm[i];
+        if sum <= 0. && next > 0. {
+            let rise: f32 = pcm[i + BASS..i + 2 * BASS].iter().sum();
+            if rise > steepest {
+                (start, steepest) = (i + BASS / 2, rise);
+            }
+        }
+        sum = next;
+    }
+    start.min(559) as f32
+}
 impl Renderer {
     /// True if the most recent frame hit an EEL loop or instruction limit.
     pub fn eel_limit_reached(&self) -> bool {
@@ -604,6 +626,11 @@ impl Renderer {
         }
     }
 
+    /// Whether the song plays (it does by default), for presets that show it.
+    pub fn set_playing(&mut self, playing: bool) {
+        self.runtime.paused = !playing;
+    }
+
     /// Target cadence and duration in seconds for preset expressions.
     /// The comparison player runs at 60 fps with a 30 second preset interval.
     pub fn set_preset_timing(&mut self, fps: f32, duration: f32) -> Result<()> {
@@ -627,6 +654,8 @@ impl Renderer {
         }
         self.stereo = None;
         self.copy_pcm(pcm);
+        self.runtime.loud = [loudness(&self.pcm); 2];
+        self.runtime.wave_start = wave_start(&self.pcm);
         self.snapshot_audio([pcm, pcm]);
     }
     fn snapshot_audio(&mut self, channels: [&[f32; 2048]; 2]) {
@@ -658,6 +687,8 @@ impl Renderer {
             };
         }
         kept.bands = stereo.bands;
+        self.runtime.loud = [0, 1].map(|c| loudness(&kept.pcm[c]));
+        self.runtime.wave_start = wave_start(&self.pcm);
         if let Some(layer) = &mut self.custom {
             let dst = layer.stereo.get_or_insert_with(|| {
                 Box::new(Stereo {
@@ -2040,4 +2071,21 @@ wave_0_per_point1=x=sample;y=t1;r=0;g=1;b=0;
         assert!(effect("rotation = 6.0").2 > 34.);
         assert!(effect("warp = '180 * dt'").2 < 31.8);
     }
+}
+#[cfg(test)]
+#[test]
+fn the_wave_starts_where_its_bass_rises() {
+    let from = |shift: usize| {
+        let mut pcm = [0.; 2048];
+        for (i, v) in pcm.iter_mut().enumerate() {
+            let t = (i + shift) as f32 * std::f32::consts::TAU / 500.;
+            *v = t.sin() + 0.2 * (t * 25.).sin();
+        }
+        wave_start(&pcm)
+    };
+    for shift in [10, 130, 400] {
+        let at = (from(shift) as usize + shift) % 500;
+        assert!(at.min(500 - at) < 12, "{shift}: {at}");
+    }
+    assert_eq!(wave_start(&[0.; 2048]), 0.);
 }

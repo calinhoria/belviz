@@ -19,7 +19,7 @@ struct Vertex { @builtin(position) pos:vec4f, @location(0) uv:vec2f }
     let round=item.corner.x*.5*min(size.x,size.y);
     let q=abs(v.uv-.5)*size-.5*size+round;
     let inside=select(1.,clamp(.5+round-length(max(q,vec2f(0.))),0.,1.),round>0.);
-    var at=(v.uv-.5)*item.corner.yz+.5;
+    var at=(v.uv-.5)*abs(item.corner.yz)+.5;
     var seen=1.;
     if item.corner.x<0. {
         // Text that scrolls: its start follows its end after a space. The step from one to the
@@ -31,6 +31,7 @@ struct Vertex { @builtin(position) pos:vec4f, @location(0) uv:vec2f }
         // It fades at the right, and at the left while it moves.
         let left=clamp(min(moved,way-moved)/item.corner.y,1e-5,.05);
         seen=smoothstep(0.,left,v.uv.x)*smoothstep(0.,.05,1.-v.uv.x)*select(0.,1.,at.x>=0.&&at.x<=1.);
+        if item.corner.z<0. { seen=select(0.,1.,at.x>=0.&&at.x<=1.); }
     }
     let color=textureSampleBias(pixels,linear_sampler,at,-.6)*item.tint*vec4f(1.,1.,1.,inside*seen);
     let scale=item.viewport.w;

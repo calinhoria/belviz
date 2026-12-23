@@ -190,6 +190,10 @@ pub struct Source {
     /// Scroll increment in em units, usually the advance of one monospaced character.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scroll_step: Option<f32>,
+    /// Written between the end of a text that scrolls and its start. It then goes round without a
+    /// rest, letter by letter, and does not fade at the edges. Needs `scroll_step`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scroll_loop: Option<String>,
 }
 #[derive(Clone)]
 pub struct Item {
@@ -197,6 +201,7 @@ pub struct Item {
     line_height: f32,
     scroll: bool,
     scroll_step: Option<f32>,
+    scroll_loop: Option<String>,
     min_size: Option<f32>,
     aspect: Option<f32>,
     reference_height: Option<f32>,
@@ -244,6 +249,12 @@ impl Source {
                 "scroll_step must be 0.05..4 and is only valid for text"
             );
         }
+        if let Some(s) = &self.scroll_loop {
+            ensure!(
+                self.scroll_step.is_some() && s.len() <= 64 && !s.trim().is_empty(),
+                "scroll_loop needs scroll_step, and something to write"
+            );
+        }
         if let Some(n) = self.min_size {
             ensure!(
                 text && n.is_finite() && n > 0.,
@@ -279,6 +290,7 @@ impl Source {
             line_height: self.line_height.unwrap_or(1.),
             scroll: text && self.scroll.unwrap_or(true),
             scroll_step: self.scroll_step,
+            scroll_loop: self.scroll_loop,
             min_size: self.min_size,
             aspect: self.aspect,
             reference_height: self.reference_height,
@@ -388,6 +400,16 @@ fn scrolled(t: f32, length: f32) -> f32 {
 
 /// Seconds each jump of a character display stays.
 const STEP_TIME: f32 = 0.28;
+/// The same for a text with a `scroll_loop`, which never rests.
+const LOOP_TIME: f32 = 0.22;
+/// As `stepped`. The spaces at the end of the text are not in its `width`.
+fn looped(t: f32, width: f32, raster: f32, step: f32, text: &str) -> (f32, f32) {
+    let pitch = (step * raster).ceil() * (64. / raster);
+    let spaces = text.len() - text.trim_end_matches(' ').len();
+    let steps = (width / pitch - 0.01).ceil() + spaces as f32;
+    let index = (t.max(0.) / LOOP_TIME).floor() % steps;
+    (steps * pitch / width, index * pitch / width)
+}
 /// Return the repeat distance and offset in texture widths. Fontdue rounds each
 /// glyph advance up in raster pixels. Snap the gap too, so the next copy of
 /// the title stays on the same grid when it enters from the right.
@@ -702,6 +724,8 @@ struct Sprite {
     since: Option<f32>,
     /// Its lines were too long, so it is one line now.
     single: bool,
+    /// It scrolls, and its `scroll_loop` is written after it.
+    looped: bool,
     dirty: bool,
     /// Centre in UV, size in pixels and angle of the latest frame.
     rect: [f32; 5],
@@ -735,7 +759,10 @@ impl Sprite {
             }
             Content::Image(..) => own(),
             Content::Text(value, _, fallback) => {
-                let text = expand(value, t, pos).ok()?;
+                let mut text = expand(value, t, pos).ok()?;
+                if let Some(more) = self.item.scroll_loop.as_ref().filter(|_| self.looped) {
+                    text.push_str(more);
+                }
                 let font = self.font.as_ref()?;
                 let key = format!(
                     "{:p} {} {} {} {:?} {text}\n{fallback}",
@@ -967,6 +994,7 @@ impl Layer {
                 raster: 64.,
                 since: None,
                 single: false,
+                looped: false,
                 dirty: true,
                 rect: [0.; 5],
             });
@@ -1036,6 +1064,7 @@ impl Layer {
                     || (item.lines > 1 && sprite.item.align as u8 != item.align as u8));
             if sprite.dirty {
                 sprite.single = false;
+                sprite.looped = false;
             }
             sprite.item = item.clone();
         }
@@ -1079,6 +1108,7 @@ impl Layer {
             s.dirty = true;
             s.since = None;
             s.single = false;
+            s.looped = false;
         }
     }
     pub fn position(&mut self, seconds: u64) {
@@ -1141,6 +1171,21 @@ impl Layer {
                     );
                 }
             }
+            if s.item.scroll_loop.is_some() && s.item.scroll && !s.looped && s.lines() == 1 {
+                let wanted = sz / 64. * s.item.reference_height.map_or(1., |r| h / r) * scale;
+                if max_width * w / s.dimensions[0] < wanted * least.unwrap_or(SMALLEST) {
+                    s.looped = true;
+                    s.upload(
+                        d,
+                        q,
+                        &self.pipeline,
+                        &self.sampler,
+                        &self.track,
+                        self.pos,
+                        &mut written,
+                    );
+                }
+            }
             let [mut iw, ih] = s.dimensions;
             // The part of the image that is shown.
             let mut crop = [1.; 2];
@@ -1168,6 +1213,12 @@ impl Layer {
                 // From its start to where it starts again, in widths of the text.
                 let elapsed = time - began;
                 let (way, offset) = match s.item.scroll_step {
+                    Some(step) if s.looped => {
+                        // Tells the shader not to fade it.
+                        crop[1] = -1.;
+                        let more = s.item.scroll_loop.as_deref().unwrap_or_default();
+                        looped(elapsed, iw, s.raster, step, more)
+                    }
                     Some(step) => stepped(elapsed, iw, s.raster, step),
                     None => {
                         let way = 1. + SPACE * ih / iw;
@@ -1418,6 +1469,16 @@ fn stepped_scroll_jumps_whole_cells() {
             assert!(((way - offset) * w / pitch - (steps - n as f32)).abs() < 1e-4);
         }
         assert_eq!(at(steps + 0.1).1, 0.);
+    }
+}
+#[test]
+fn looped_text_goes_round_without_a_rest() {
+    // Ten letters and "  ***  ": the last two spaces have no width.
+    let at = |n: f32| looped(n * LOOP_TIME, 15. * 35., 64., 35. / 64., "  ***  ");
+    for n in 0..40 {
+        let (way, offset) = at(n as f32 + 0.5);
+        assert!((way * 15. - 17.).abs() < 1e-4);
+        assert!((offset * 15. - (n % 17) as f32).abs() < 1e-4);
     }
 }
 #[test]
