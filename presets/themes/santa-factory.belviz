@@ -1,0 +1,296 @@
+name = "Santa's Factory"
+version = 1
+# The scene is made of pictures that only fit together in this shape.
+aspect = 1.7778
+fragment = "fn visualize(uv: vec2f) -> vec3f { return vec3f(0.); }"
+
+# The toy machine works to the music: the bulbs are the spectrum, the needle and the speed follow the loudness,
+# the presses and the fire the bass, and the toys and the chimneys the beat.
+[script]
+init = "pulse = 0; low = 0; high = 0; b0 = 0; b1 = 0; b2 = 0; b3 = 0; b4 = 0; b5 = 0; b6 = 0; b7 = 0; b8 = 0; b9 = 0; b10 = 0; b11 = 0; b12 = 0; b13 = 0; b14 = 0; b15 = 0; t = 0; loud = 0.6; gain = 1; road = 0; wheel = 0; gear = 0; vu = 0; beats = 0; r1 = 9; r2 = 9; r3 = 9; r4 = 9; r5 = 9; r6 = 9; deep = 0.12; lift = 1; now = 0"
+beat = "pulse = 1; beats = beats + 1; beats = beats - 6 * floor(beats / 6); r6 = r5; r5 = r4; r4 = r3; r3 = r2; r2 = r1; r1 = 0"
+frame = """
+pulse = pulse * pow(0.02, dt)
+low = low + (bass - low) * min(1, dt * 12)
+high = high + (treble - high) * min(1, dt * 9)
+t = min(1, spectrum(0) * 1.10)
+b0 = max(b0 + (t - b0) * min(1, dt * 4), min(t, b0 + dt * 8))
+t = min(1, spectrum(1) * 1.23)
+b1 = max(b1 + (t - b1) * min(1, dt * 4), min(t, b1 + dt * 8))
+t = min(1, spectrum(2) * 1.36)
+b2 = max(b2 + (t - b2) * min(1, dt * 4), min(t, b2 + dt * 8))
+t = min(1, spectrum(4) * 1.49)
+b3 = max(b3 + (t - b3) * min(1, dt * 4), min(t, b3 + dt * 8))
+t = min(1, spectrum(6) * 1.62)
+b4 = max(b4 + (t - b4) * min(1, dt * 4), min(t, b4 + dt * 8))
+t = min(1, spectrum(8) * 1.75)
+b5 = max(b5 + (t - b5) * min(1, dt * 4), min(t, b5 + dt * 8))
+t = min(1, spectrum(11) * 1.88)
+b6 = max(b6 + (t - b6) * min(1, dt * 4), min(t, b6 + dt * 8))
+t = min(1, spectrum(14) * 2.01)
+b7 = max(b7 + (t - b7) * min(1, dt * 4), min(t, b7 + dt * 8))
+t = min(1, spectrum(18) * 2.14)
+b8 = max(b8 + (t - b8) * min(1, dt * 4), min(t, b8 + dt * 8))
+t = min(1, spectrum(22) * 2.27)
+b9 = max(b9 + (t - b9) * min(1, dt * 4), min(t, b9 + dt * 8))
+t = min(1, spectrum(27) * 2.40)
+b10 = max(b10 + (t - b10) * min(1, dt * 4), min(t, b10 + dt * 8))
+t = min(1, spectrum(32) * 2.53)
+b11 = max(b11 + (t - b11) * min(1, dt * 4), min(t, b11 + dt * 8))
+t = min(1, spectrum(38) * 2.66)
+b12 = max(b12 + (t - b12) * min(1, dt * 4), min(t, b12 + dt * 8))
+t = min(1, spectrum(45) * 2.79)
+b13 = max(b13 + (t - b13) * min(1, dt * 4), min(t, b13 + dt * 8))
+t = min(1, spectrum(52) * 2.92)
+b14 = max(b14 + (t - b14) * min(1, dt * 4), min(t, b14 + dt * 8))
+t = min(1, spectrum(60) * 3.05)
+b15 = max(b15 + (t - b15) * min(1, dt * 4), min(t, b15 + dt * 8))
+t = max(max(max(max(max(max(max(max(max(max(max(max(max(max(max(max(max(spectrum(0), spectrum(1)), spectrum(2)), spectrum(3)), spectrum(4)), spectrum(5)), spectrum(6)), spectrum(8)), spectrum(10)), spectrum(12)), spectrum(14)), spectrum(17)), spectrum(20)), spectrum(24)), spectrum(28)), spectrum(34)), spectrum(42)), spectrum(52))
+loud = max(t, loud + (t - loud) * min(1, dt * 0.2))
+gain = 0.88 / max(loud, 0.38)
+now = now + (min(1, t * gain * 1.1) - now) * min(1, dt * 1.5)
+t = (b0 + b1 + b2 + b3) * 0.25
+deep = max(t, deep + (t - deep) * min(1, dt * 0.25))
+lift = 0.80 / max(deep, 0.10)
+vu = vu + (min(1, gain * (b0 + b2 + b4 + b6 + b8 + b10) * 0.22) - vu) * min(1, dt * 8)
+t = dt * (14 + 110 * now)
+road = road + t
+road = road - 2200 * floor(road / 2200)
+wheel = wheel + t / 38
+wheel = wheel - 6.2831853 * floor(wheel / 6.2831853)
+gear = gear + dt * (0.08 + 0.75 * now)
+gear = gear - 50.2654825 * floor(gear / 50.2654825)
+r1 = r1 + dt
+r2 = r2 + dt
+r3 = r3 + dt
+r4 = r4 + dt
+r5 = r5 + dt
+r6 = r6 + dt
+"""
+
+[[image]]
+id = "back"
+source = "santa-factory/back.jpg"
+position = [0.5, 0.5]
+size = 1.0
+max_width = 2
+z = 1
+
+[[text]]
+id = "title"
+value = "${track.title}"
+fallback = "Song title"
+font = "santa-factory/Lobster-Regular.ttf"
+align = "center"
+position = [0.5, 0.1430]
+size = 66
+reference_height = 1080
+max_width = 0.31
+min_size = 40
+color = "#F6E3B8"
+z = 20
+
+[[text]]
+id = "artist"
+value = "${track.artist}"
+fallback = "Artist"
+font = "santa-factory/Lobster-Regular.ttf"
+align = "center"
+position = [0.5, 0.1915]
+size = 36
+reference_height = 1080
+max_width = 0.31
+min_size = 27
+color = "#E0A94E"
+z = 21
+
+[foreground]
+z = 5
+areas = [[0.0, 0.0, 0.001, 0.001]]
+texture = "santa-factory/parts.webp"
+sprites = 120
+shader = """
+const SCREEN = vec2f(1920., 1080.);
+// Toys, gears, a wheel, a press, the lit bulbs, the fire, noise that repeats, and what the sign and the window bars hide.
+const ATLAS = vec2f(1120., 960.);
+const TAU = 6.2831853;
+fn put(p: vec2f, up: vec2f, wide: f32, a: vec4f, b: vec4f) -> Sprite { return Sprite(p / SCREEN, up / 1080., wide / 1080., a, b); }
+fn box(p: vec2f, half: vec2f, a: vec4f, b: vec4f) -> Sprite { return put(p, vec2f(0., -half.y), half.x, a, b); }
+// A part of the picture, turned to the right.
+fn turned(p: vec2f, half: vec2f, t: f32, a: vec4f, b: vec4f) -> Sprite { return put(p, vec2f(sin(t), -cos(t)) * half.y, half.x, a, b); }
+fn band(x: f32) -> f32 {
+    let v = clamp(x, 0., 1.) * 15.;
+    let i = min(u32(v), 14u);
+    return mix(state(3u + i), state(4u + i), fract(v));
+}
+// The bands are raised towards the high notes; here that is taken back a little.
+fn level(x: f32) -> f32 { return clamp(band(x) * mix(state(34u), state(21u) * mix(1., .7, x), smoothstep(.12, .50, x)), 0., 1.); }
+fn bass() -> f32 { return clamp(state(1u) * state(21u), 0., 1.); }
+fn light(c: vec3f) -> vec3f { return c * (c * (c * .305306 + .682171) + .012523); }
+fn part(p: vec2f) -> vec4f { return fg_tex(p / ATLAS); }
+fn noise(p: vec2f) -> f32 { return part(vec2f(912., 422.) + fract(p) * 128.).r; }
+fn rnd(n: f32) -> f32 { return fract(sin(n * 12.9898) * 43758.547); }
+fn chimney(k: u32) -> vec2f { return vec2f(782. + 137. * f32(k) - 3. * f32(k / 2u), 326.); }
+
+fn sprite(i: u32) -> Sprite {
+    if (i < 3u) {
+        // A thin steady plume over each chimney.
+        return box(chimney(i) + vec2f(18., -66.), vec2f(78., 70.), vec4f(2., .55 + .45 * state(35u), f32(i) * .37, 0.), vec4f(0.));
+    }
+    if (i < 9u) {
+        // Every beat blows a puff out of the next chimney.
+        let k = i - 3u;
+        let who = (u32(state(26u) + .5) + 6u - k) % 6u;
+        let s = state(27u + k) / 2.4;
+        if (s >= 1.) { return box(vec2f(-99.), vec2f(1.), vec4f(0.), vec4f(0.)); }
+        let e = 1. - (1. - s) * (1. - s);
+        let size = 26. + 112. * e;
+        let p = chimney(who % 3u) + vec2f(66. * s * (.6 + .4 * rnd(f32(who))), -10. - 215. * e);
+        return box(p, vec2f(size), vec4f(3., (1. - s) * smoothstep(0., .05, s), f32(who) * .171, s), vec4f(0.));
+    }
+    if (i < 13u) {
+        // 22 and 16 teeth; the angles make them fit into each other.
+        let small = i % 2u == 0u;
+        let dark = i < 11u;
+        let g = state(24u);
+        let t = select(g, .0733 - 1.375 * g, small);
+        let c = select(vec2f(876., 551.), vec2f(1075., 561.5), small) + select(vec2f(0.), vec2f(5., 9.), dark);
+        return turned(c, vec2f(select(128., 96., small)), t, vec4f(1., select(1., 0., dark), select(1., .5, dark), 0.), select(vec4f(128., 548., 128., 128.), vec4f(352., 516., 96., 96.), small));
+    }
+    if (i < 16u) { return box(vec2f(1295.5 + 146.5 * f32(i - 13u), 668.5), vec2f(47., 10.5), vec4f(4., 0., 0., 0.), vec4f(687., 430.5, 47., 10.5)); }
+    if (i < 19u) {
+        let k = i - 16u;
+        let hit = select(0., 1., u32(state(26u) + .5) % 3u == k) * state(0u);
+        let down = max(smoothstep(.45, .95, level(.07 * f32(k))), hit);
+        return box(vec2f(1295.5 + 146.5 * f32(k), 562. + 26. * down), vec2f(44., 69.5), vec4f(5., 0., 0., 0.), vec4f(580., 489.5, 44., 69.5));
+    }
+    if (i < 21u) {
+        let t = radians(-135. + 270. * clamp(state(25u) + .02 * state(0u), 0., 1.));
+        let d = vec2f(sin(t), -cos(t));
+        let dark = i == 19u;
+        return put(vec2f(624.7, 514.4) + select(vec2f(0.), vec2f(3., 5.), dark), d * 58., 13., vec4f(6., select(1., 0., dark), select(1., .3, dark), 0.), vec4f(0.));
+    }
+    if (i < 45u) {
+        let k = (i - 21u) % 12u;
+        let l = level(.02 + f32(k) * .082);
+        let x = 1203.3 + 42.75 * f32(k);
+        if (i < 33u) { return box(vec2f(x, 456.), vec2f(21.4, 40.), vec4f(7., smoothstep(.05, .75, l), 0., 0.), vec4f(x - 1175.9 + 448., 640., 21.4, 40.)); }
+        return box(vec2f(x, 449.), vec2f(92.), vec4f(8., l * l, 0., 0.), vec4f(1., .47, .10, .34));
+    }
+    if (i == 45u) { return box(vec2f(364., 748.), vec2f(66., 58.), vec4f(9., bass(), 0., 0.), vec4f(0.)); }
+    if (i == 46u) { return box(vec2f(364., 770.), vec2f(210., 170.), vec4f(8., .25 + .75 * bass(), 0., 0.), vec4f(1., .36, .06, .30)); }
+    if (i == 47u) { return box(vec2f(960., 833.), vec2f(962., 14.5), vec4f(10., 0., 0., 0.), vec4f(0.)); }
+    if (i < 57u) {
+        var x = array<f32, 9>(62., 234., 424.5, 628., 832., 1040.5, 1249.5, 1443.5, 1627.);
+        return turned(vec2f(x[i - 48u] * 1.1483, 888.5), vec2f(40.), state(23u), vec4f(1., 1., 1., 0.), vec4f(488., 460., 40., 40.));
+    }
+    if (i < 77u) {
+        let dark = i < 67u;
+        let k = (i - 57u) % 10u;
+        let x = (state(22u) + 220. * f32(k)) % 2200. - 140.;
+        // Every second toy hops on a beat, the others on the next one.
+        let s = clamp(state(27u) / .36, 0., 1.);
+        let mine = (k + u32(state(26u) + .5)) % 2u == 0u;
+        let hop = select(0., 4. * s * (1. - s), mine);
+        let flat_ = select(0., smoothstep(.0, .12, state(27u) - .36) * smoothstep(.24, .12, state(27u) - .36), mine) * .07;
+        if (dark) { return box(vec2f(x, 837.), vec2f(select(92., 58., k == 7u) * (1. - .2 * hop), 13.), vec4f(11., .62 - .30 * hop, 0., 0.), vec4f(0.)); }
+        let half = vec2f(112. * (1. + flat_), 105. * (1. - flat_ + .03 * hop));
+        let tilt = hop * .09 * select(-1., 1., k % 4u < 2u);
+        return turned(vec2f(x, 838. - half.y * .952 - (26. + 22. * bass()) * hop), half, tilt, vec4f(1., 1., 1., 0.), vec4f(112. + 224. * f32(k % 5u), 105. + 210. * f32(k / 5u), 112., 105.));
+    }
+    if (i < 79u) { return box(vec2f(select(147., 1791., i == 78u), 158.), vec2f(230., 200.), vec4f(8., .35 + .65 * state(35u), 0., 0.), vec4f(1., .50, .14, .20)); }
+    let n = f32(i - 79u);
+    let size = 1.3 + 2.2 * rnd(n + 3.);
+    let y = fract(rnd(n) + frame.time * (.020 + .022 * size));
+    let x = rnd(n + 50.) + .035 * sin(frame.time * (.4 + rnd(n + 9.)) + n);
+    return box(vec2f(201. + 341. * x, 71. + 537. * y), vec2f(size + 1.), vec4f(12., .75, 0., 0.), vec4f(0.));
+}
+// The steam goes up behind the sign.
+fn behind_sign(p: vec2f) -> f32 {
+    let q = (p - vec2f(579.9, 0.)) * vec2f(.49987, .50072);
+    if (q.x < 1. || q.x > 379. || q.y > 137.) { return 1.; }
+    return part(vec2f(0., 680.) + max(q, vec2f(.5))).r;
+}
+fn sprite_light(c: vec2f, uv: vec2f, a: vec4f, b: vec4f) -> vec4f {
+    let q = -c;
+    let p = uv * SCREEN;
+    if (a.x < 1.5) {
+        let t = part(b.xy + q * (b.zw - .5));
+        let v = t.a * a.z;
+        return vec4f(light(t.rgb) * a.y * v, v);
+    }
+    if (a.x < 3.5) {
+        let plume = a.x < 2.5;
+        let n = noise(p * .0042 + vec2f(a.z, frame.time * .16 + a.z));
+        let m = noise(p * .011 + vec2f(-a.z, frame.time * .27) + n * .15);
+        let cloud = n * .6 + m * .4;
+        var v = 0.;
+        if (plume) {
+            let h = .5 - .5 * q.y;
+            let x = q.x + .25 - .30 * h + (n - .5) * 1.1 * h;
+            v = smoothstep(.20 + .55 * h, 0., abs(x)) * smoothstep(1., .35, h) * (.35 + cloud) * a.y;
+        } else {
+            v = smoothstep(.10, .75, 1. - length(q) + (cloud - .5) * 1.25) * smoothstep(1., .8, length(q)) * a.y * .85;
+        }
+        v = clamp(v, 0., 1.) * smoothstep(328., 320., p.y) * behind_sign(p);
+        // Lit from the machine below, cooler higher up.
+        let warm = smoothstep(180., 330., p.y);
+        return vec4f(mix(vec3f(.34, .37, .47), vec3f(.72, .60, .50), warm) * (.55 + .75 * m) * v, v);
+    }
+    if (a.x < 4.5) {
+        let v = smoothstep(1., .94, abs(q.x) + .05 * max(0., -q.y));
+        return vec4f(light(part(b.xy + q * (b.zw - .5)).rgb) * v, v);
+    }
+    if (a.x < 5.5) {
+        let t = part(b.xy + q * b.zw);
+        let v = t.a * smoothstep(573., 575., p.y);
+        return vec4f(light(t.rgb) * v * (.55 + .45 * smoothstep(570., 610., p.y)), v);
+    }
+    if (a.x < 6.5) {
+        // The needle: a red point, a short dark tail and the hub.
+        let x = abs(q.x) * 13.;
+        let y = -q.y * 58.;
+        let wide = select(2.6, 4.2 * (1. - y / 56.), y > 0.);
+        let v = clamp(wide - x + .5, 0., 1.) * clamp(y + 26., 0., 1.);
+        let r = length(vec2f(x, y));
+        let hub = clamp(10. - r, 0., 1.);
+        var color = select(vec3f(.012), vec3f(.62, .012, .012), y > 0.);
+        color = mix(color, mix(vec3f(.015), vec3f(.60, .10, .03), clamp(5.5 - r, 0., 1.)), hub);
+        let o = max(v, hub) * a.z;
+        return vec4f(color * a.y * o, o);
+    }
+    if (a.x < 7.5) {
+        let v = a.y * smoothstep(1., .90, abs(q.y));
+        return vec4f(light(part(b.xy + q * b.zw).rgb) * mix(vec3f(1., .50, .16), vec3f(1.), smoothstep(0., .8, a.y)) * v, v);
+    }
+    if (a.x < 8.5) {
+        let f = max(0., 1. - length(q));
+        return vec4f(b.rgb * (f * f * f * a.y * b.w), 0.);
+    }
+    if (a.x < 9.5) {
+        // The flames grow from the logs with the bass.
+        let h = clamp((.62 - q.y) / 1.6, 0., 1.);
+        let sway = (noise(vec2f(q.x * .12, q.y * .22 + frame.time * .55)) - .5) * h * 34.;
+        let s = vec2f(q.x * 66. + sway, 36. - (36. - q.y * 58.) / mix(1., .92 + .55 * a.y, step(q.y, .62)));
+        let t = light(part(vec2f(740., 420.) + (vec2f(364., 748.) + s - vec2f(269.9, 648.8)) * .9953).rgb);
+        let v = smoothstep(1., .75, abs(q.x)) * smoothstep(1., .75, abs(q.y));
+        return vec4f(t * (1.25 + 1.1 * a.y) * v, v);
+    }
+    if (a.x < 10.5) {
+        // The slats of the belt, a little narrower at the back.
+        let x = (p.x - 960.) * mix(1.03, 1., q.y * .5 + .5) + 960. - state(22u);
+        let d = abs(fract(x / 40.) - .5) * 40.;
+        let gap = smoothstep(17.8, 19.4, d);
+        let shine = .75 + .35 * smoothstep(-1., 1., q.y) + .10 * smoothstep(17., 15.5, d) * smoothstep(13., 15.5, d);
+        let v = .88 * smoothstep(1., .85, abs(q.y));
+        return vec4f(vec3f(.092, .082, .088) * shine * (1. - .8 * gap) * v, v);
+    }
+    if (a.x < 11.5) {
+        let f = max(0., 1. - length(q));
+        return vec4f(0., 0., 0., min(1., f * 1.8) * a.y);
+    }
+    let v = smoothstep(1., .3, length(q)) * a.y * part(vec2f(400., 690.) + (p - vec2f(201., 71.2)) * vec2f(.49847, .49868)).r;
+    return vec4f(vec3f(.62, .72, .92) * v, v);
+}
+fn foreground(uv: vec2f) -> vec4f { return vec4f(0.); }
+"""

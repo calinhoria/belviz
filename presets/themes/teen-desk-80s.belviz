@@ -1,0 +1,204 @@
+name = "'80s Teen Desk"
+version = 1
+# The scene is made of pictures that only fit together in this shape.
+aspect = 1.7778
+fragment = "fn visualize(uv: vec2f) -> vec3f { return vec3f(0.); }"
+
+# Moonlight when it is quiet, lamplight when it plays. The bulbs are the spectrum, the monitor draws the sound,
+# the lamp and the boombox follow the bass.
+[script]
+init = "pulse = 0; low = 0; high = 0; b0 = 0; b1 = 0; b2 = 0; b3 = 0; b4 = 0; b5 = 0; b6 = 0; b7 = 0; b8 = 0; b9 = 0; b10 = 0; b11 = 0; b12 = 0; b13 = 0; b14 = 0; b15 = 0; t = 0; loud = 0.6; gain = 1; room = 0; start = 0"
+beat = "pulse = 1"
+frame = """
+pulse = pulse * pow(0.02, dt)
+start = wave_start
+low = low + (bass - low) * min(1, dt * 12)
+high = high + (treble - high) * min(1, dt * 9)
+t = min(1, spectrum(0) * 1.10)
+b0 = max(b0 + (t - b0) * min(1, dt * 4), min(t, b0 + dt * 8))
+t = min(1, spectrum(1) * 1.23)
+b1 = max(b1 + (t - b1) * min(1, dt * 4), min(t, b1 + dt * 8))
+t = min(1, spectrum(2) * 1.36)
+b2 = max(b2 + (t - b2) * min(1, dt * 4), min(t, b2 + dt * 8))
+t = min(1, spectrum(4) * 1.49)
+b3 = max(b3 + (t - b3) * min(1, dt * 4), min(t, b3 + dt * 8))
+t = min(1, spectrum(6) * 1.62)
+b4 = max(b4 + (t - b4) * min(1, dt * 4), min(t, b4 + dt * 8))
+t = min(1, spectrum(8) * 1.75)
+b5 = max(b5 + (t - b5) * min(1, dt * 4), min(t, b5 + dt * 8))
+t = min(1, spectrum(11) * 1.88)
+b6 = max(b6 + (t - b6) * min(1, dt * 4), min(t, b6 + dt * 8))
+t = min(1, spectrum(14) * 2.01)
+b7 = max(b7 + (t - b7) * min(1, dt * 4), min(t, b7 + dt * 8))
+t = min(1, spectrum(18) * 2.14)
+b8 = max(b8 + (t - b8) * min(1, dt * 4), min(t, b8 + dt * 8))
+t = min(1, spectrum(22) * 2.27)
+b9 = max(b9 + (t - b9) * min(1, dt * 4), min(t, b9 + dt * 8))
+t = min(1, spectrum(27) * 2.40)
+b10 = max(b10 + (t - b10) * min(1, dt * 4), min(t, b10 + dt * 8))
+t = min(1, spectrum(32) * 2.53)
+b11 = max(b11 + (t - b11) * min(1, dt * 4), min(t, b11 + dt * 8))
+t = min(1, spectrum(38) * 2.66)
+b12 = max(b12 + (t - b12) * min(1, dt * 4), min(t, b12 + dt * 8))
+t = min(1, spectrum(45) * 2.79)
+b13 = max(b13 + (t - b13) * min(1, dt * 4), min(t, b13 + dt * 8))
+t = min(1, spectrum(52) * 2.92)
+b14 = max(b14 + (t - b14) * min(1, dt * 4), min(t, b14 + dt * 8))
+t = min(1, spectrum(60) * 3.05)
+b15 = max(b15 + (t - b15) * min(1, dt * 4), min(t, b15 + dt * 8))
+t = max(max(max(max(max(max(max(max(max(max(max(max(max(max(max(max(max(spectrum(0), spectrum(1)), spectrum(2)), spectrum(3)), spectrum(4)), spectrum(5)), spectrum(6)), spectrum(8)), spectrum(10)), spectrum(12)), spectrum(14)), spectrum(17)), spectrum(20)), spectrum(24)), spectrum(28)), spectrum(34)), spectrum(42)), spectrum(52))
+loud = max(t, loud + (t - loud) * min(1, dt * 0.2))
+gain = 0.88 / max(loud, 0.38)
+room = room + (min(1, t * gain * 1.1) - room) * min(1, dt * 0.9)
+"""
+
+[[image]]
+id = "back"
+source = "teen-desk-80s/back.jpg"
+position = [0.5, 0.5]
+size = 1.0
+max_width = 2
+z = 1
+
+[[text]]
+id = "title"
+value = "${track.title}"
+fallback = "Song title"
+font = "teen-desk-80s/VT323-Regular.ttf"
+align = "center"
+position = [0.5089, 0.4260]
+size = 62
+reference_height = 1080
+max_width = 0.178
+min_size = 40
+color = "#7CFF9A"
+z = 20
+
+[[text]]
+id = "artist"
+value = "${track.artist}"
+fallback = "Artist"
+font = "teen-desk-80s/VT323-Regular.ttf"
+align = "center"
+position = [0.5089, 0.4710]
+size = 38
+reference_height = 1080
+max_width = 0.178
+min_size = 28
+color = "#48C468"
+z = 21
+
+[foreground]
+z = 5
+areas = [[0.0, 0.0, 0.001, 0.001]]
+texture = "teen-desk-80s/lit.webp"
+sprites = 22
+shader = """
+const SCREEN = vec2f(1920., 1080.);
+// The picture has the scene with every light on, and under it the two speakers in the dark.
+const ATLAS = vec2f(1920., 1290.);
+const BULB = array<vec2f, 7>(vec2f(315., 80.), vec2f(458., 119.), vec2f(649., 137.), vec2f(975., 78.), vec2f(1286., 124.), vec2f(1460., 118.), vec2f(1643., 66.));
+const BULB_SIZE = array<f32, 7>(22., 13., 17., 21., 14., 17., 24.);
+fn put(p: vec2f, up: vec2f, wide: f32, a: vec4f, b: vec4f) -> Sprite { return Sprite(p / SCREEN, up / 1080., wide / 1080., a, b); }
+fn box(p: vec2f, half: vec2f, a: vec4f, b: vec4f) -> Sprite { return put(p, vec2f(0., -half.y), half.x, a, b); }
+fn band(x: f32) -> f32 {
+    let v = clamp(x, 0., 1.) * 15.;
+    let i = min(u32(v), 14u);
+    return mix(state(3u + i), state(4u + i), fract(v));
+}
+fn level(x: f32) -> f32 { return clamp(band(x) * state(21u), 0., 1.); }
+fn bass() -> f32 { return min(1., state(1u) * state(21u)); }
+fn room() -> f32 { return clamp(.05 + .78 * state(22u) + .08 * bass(), 0., 1.); }
+fn light(c: vec3f) -> vec3f { return c * (c * (c * .305306 + .682171) + .012523); }
+fn lit(p: vec2f) -> vec3f { return light(fg_tex(p / ATLAS).rgb); }
+
+fn sprite(i: u32) -> Sprite {
+    // The whole room, then the pool of light of the red lamp.
+    if (i == 0u) { return box(vec2f(960., 540.), vec2f(962., 542.), vec4f(1., room(), 0., 0.), vec4f(0.)); }
+    if (i == 1u) { return box(vec2f(1450., 560.), vec2f(560., 600.), vec4f(2., clamp(.08 + .80 * bass() + .14 * state(0u), 0., 1.), 0., 0.), vec4f(0.)); }
+    if (i < 16u) {
+        var place = BULB;
+        var size = BULB_SIZE;
+        let k = (i - 2u) % 7u;
+        let l = level(.04 + f32(k) * .145);
+        if (i < 9u) { return box(place[k], vec2f(size[k] * 1.25), vec4f(3., l, 0., 0.), vec4f(0.)); }
+        return box(place[k], vec2f(size[k] * 6.5), vec4f(4., l * l, 0., 0.), vec4f(1., .46, .12, .55));
+    }
+    if (i < 18u) {
+        let right = i == 17u;
+        let half = select(vec2f(87., 82.), vec2f(75., 77.), right);
+        return box(select(vec2f(197.5, 760.), vec2f(537.5, 741.), right), half, vec4f(5., .13 * bass() + .05 * state(0u), room(), 0.), vec4f(select(105., 315., right), 1185., half));
+    }
+    if (i == 18u) { return put(vec2f(367., 653.5), 21. * vec2f(-.04, -1.), 53., vec4f(6., 0., 0., 0.), vec4f(0.)); }
+    if (i == 19u) { return box(vec2f(977., 556.), vec2f(203., 142.), vec4f(7., bass(), 0., 0.), vec4f(0.)); }
+    // The green of the monitor on the keyboard, and the button of the joystick.
+    if (i == 20u) { return box(vec2f(980., 900.), vec2f(400., 120.), vec4f(4., .35 + .65 * bass(), 0., 0.), vec4f(.10, 1., .30, .13)); }
+    return box(vec2f(556., 886.), vec2f(42.), vec4f(4., state(0u), 0., 0.), vec4f(1., .05, .03, .7));
+}
+fn sprite_light(c: vec2f, uv: vec2f, a: vec4f, b: vec4f) -> vec4f {
+    let q = -c;
+    let p = uv * SCREEN;
+    let r = length(q);
+    if (a.x < 1.5) { return vec4f(lit(p) * a.y, a.y); }
+    if (a.x < 2.5) {
+        let v = a.y * smoothstep(1., .15, r);
+        return vec4f(lit(p) * v * 1.12, v);
+    }
+    if (a.x < 3.5) {
+        // The glass of a bulb: the picture has it on, so it is turned down.
+        let v = smoothstep(1., .72, r);
+        return vec4f(lit(p) * (.025 + 1.75 * a.y) * v, v);
+    }
+    if (a.x < 4.5) {
+        let f = max(0., 1. - r);
+        return vec4f(b.rgb * (f * f * f * a.y * b.w), 0.);
+    }
+    if (a.x < 5.5) {
+        let s = q * (1. - a.y * max(0., 1. - r * r));
+        let dark = lit(b.xy + s * b.zw);
+        let on = lit(p + (s - q) * b.zw);
+        let v = smoothstep(1., .93, r);
+        return vec4f(mix(dark, on, a.z) * v, v);
+    }
+    if (a.x < 6.5) {
+        // Lamps behind the dark glass of the boombox, a small spectrum.
+        let g = (q * vec2f(.5, -.5) + .5) * vec2f(14., 7.);
+        let cell = floor(g);
+        let f = fract(g);
+        let there = step(.14, f.x) * step(f.x, .86) * step(.20, f.y) * step(f.y, .80);
+        let on = step(cell.y + .5, level((cell.x + .5) / 14.) * 7.);
+        var color = vec3f(.10, .62, .12);
+        if (cell.y > 3.5) { color = vec3f(.80, .42, .04); }
+        if (cell.y > 5.5) { color = vec3f(.78, .06, .03); }
+        return vec4f(vec3f(.004) + color * there * mix(.035, .9, on), 1.);
+    }
+    // The tube, bulging a little at every side.
+    let e = q * q;
+    let edge = max(abs(q.x) + .035 * e.y, abs(q.y) + .075 * e.x);
+    let corner = length(max(abs(q) - vec2f(.86, .80), vec2f(0.)) / vec2f(.14, .20));
+    let v = smoothstep(1., .965, edge) * smoothstep(1.12, 1., corner);
+    if (v <= 0.) { return vec4f(0.); }
+    var color = vec3f(.001, .008, .003) * (1.4 - r) + lit(p) * .25;
+    // A dotted grid and the sound itself.
+    let s = vec2f(q.x / .90, (q.y - .30) / .50);
+    if (abs(s.x) < 1. && abs(s.y) < 1.) {
+        let cell = abs(fract(vec2f(s.x * 5., s.y * 2.) + .5) - .5) / vec2f(5., 2.) * vec2f(183., 71.);
+        color += vec3f(.006, .065, .02) * smoothstep(1.6, .6, min(cell.x, cell.y));
+        let x = (s.x * .5 + .5) * 510.;
+        let n = u32(x);
+        let y0 = trace(n);
+        let y1 = trace(n + 1u);
+        let y = mix(y0, y1, fract(x));
+        let slope = (y1 - y0) * 71. / (366. / 510.);
+        let up = abs(s.y - y) * 71.;
+        let d = up / sqrt(1. + min(slope * slope, 16.));
+        let fade = smoothstep(1., .93, abs(s.x));
+        color += vec3f(.10, 1., .28) * (smoothstep(2.6, .8, d) * .9 + .22 * exp(-up * .13)) * fade;
+    }
+    color *= .80 + .20 * cos(p.y * 2.0944);
+    color += vec3f(.0015, .016, .005) * (.4 + a.y);
+    return vec4f(color * v, v);
+}
+fn trace(n: u32) -> f32 { return clamp((wave(u32(state(23u)) + n * 2u) + wave(u32(state(23u)) + n * 2u + 1u) + wave(u32(state(23u)) + n * 2u + 2u) + wave(u32(state(23u)) + n * 2u + 3u)) * .33, -.96, .96); }
+fn foreground(uv: vec2f) -> vec4f { return vec4f(0.); }
+"""

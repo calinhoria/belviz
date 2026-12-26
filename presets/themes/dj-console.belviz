@@ -1,0 +1,286 @@
+name = "DJ Console"
+version = 1
+# The scene is made of pictures that only fit together in this shape.
+aspect = 1.7778
+fragment = "fn visualize(uv: vec2f) -> vec3f { return vec3f(0.); }"
+
+# Two decks: the rings around the records are the spectrum, the needles follow the loudness, the tonearms the song.
+# When it is quiet the records stop and the arms go back to rest.
+# The low notes have a level of their own, or a song with little bass would leave them dark.
+[script]
+init = "pulse = 0; low = 0; high = 0; b0 = 0; b1 = 0; b2 = 0; b3 = 0; b4 = 0; b5 = 0; b6 = 0; b7 = 0; b8 = 0; b9 = 0; b10 = 0; b11 = 0; b12 = 0; b13 = 0; b14 = 0; b15 = 0; t = 0; loud = 0.6; gain = 1; spin = 0; run = 0; hush = 9; done = 0; vua = 0; vub = 0; beats = 0; arma = 4; armb = 4; k1 = 0; k2 = 0; k3 = 0; k4 = 0; age = 0; deep = 0.12; lift = 1"
+beat = "pulse = 1; beats = beats + 1; beats = beats - 4 * floor(beats / 4)"
+frame = """
+pulse = pulse * pow(0.02, dt)
+low = low + (bass - low) * min(1, dt * 12)
+high = high + (treble - high) * min(1, dt * 9)
+t = min(1, spectrum(0) * 1.10)
+b0 = max(b0 + (t - b0) * min(1, dt * 4), min(t, b0 + dt * 8))
+t = min(1, spectrum(1) * 1.23)
+b1 = max(b1 + (t - b1) * min(1, dt * 4), min(t, b1 + dt * 8))
+t = min(1, spectrum(2) * 1.36)
+b2 = max(b2 + (t - b2) * min(1, dt * 4), min(t, b2 + dt * 8))
+t = min(1, spectrum(4) * 1.49)
+b3 = max(b3 + (t - b3) * min(1, dt * 4), min(t, b3 + dt * 8))
+t = min(1, spectrum(6) * 1.62)
+b4 = max(b4 + (t - b4) * min(1, dt * 4), min(t, b4 + dt * 8))
+t = min(1, spectrum(8) * 1.75)
+b5 = max(b5 + (t - b5) * min(1, dt * 4), min(t, b5 + dt * 8))
+t = min(1, spectrum(11) * 1.88)
+b6 = max(b6 + (t - b6) * min(1, dt * 4), min(t, b6 + dt * 8))
+t = min(1, spectrum(14) * 2.01)
+b7 = max(b7 + (t - b7) * min(1, dt * 4), min(t, b7 + dt * 8))
+t = min(1, spectrum(18) * 2.14)
+b8 = max(b8 + (t - b8) * min(1, dt * 4), min(t, b8 + dt * 8))
+t = min(1, spectrum(22) * 2.27)
+b9 = max(b9 + (t - b9) * min(1, dt * 4), min(t, b9 + dt * 8))
+t = min(1, spectrum(27) * 2.40)
+b10 = max(b10 + (t - b10) * min(1, dt * 4), min(t, b10 + dt * 8))
+t = min(1, spectrum(32) * 2.53)
+b11 = max(b11 + (t - b11) * min(1, dt * 4), min(t, b11 + dt * 8))
+t = min(1, spectrum(38) * 2.66)
+b12 = max(b12 + (t - b12) * min(1, dt * 4), min(t, b12 + dt * 8))
+t = min(1, spectrum(45) * 2.79)
+b13 = max(b13 + (t - b13) * min(1, dt * 4), min(t, b13 + dt * 8))
+t = min(1, spectrum(52) * 2.92)
+b14 = max(b14 + (t - b14) * min(1, dt * 4), min(t, b14 + dt * 8))
+t = min(1, spectrum(60) * 3.05)
+b15 = max(b15 + (t - b15) * min(1, dt * 4), min(t, b15 + dt * 8))
+t = max(max(max(max(max(max(max(max(max(max(max(max(max(max(max(max(max(spectrum(0), spectrum(1)), spectrum(2)), spectrum(3)), spectrum(4)), spectrum(5)), spectrum(6)), spectrum(8)), spectrum(10)), spectrum(12)), spectrum(14)), spectrum(17)), spectrum(20)), spectrum(24)), spectrum(28)), spectrum(34)), spectrum(42)), spectrum(52))
+hush = if(above(t, 0.03), 0, hush + dt)
+run = run + (above(1.5, hush) - run) * min(1, dt * 1.6)
+spin = spin + dt * 3.49 * run
+spin = spin - 6.2831853 * floor(spin / 6.2831853)
+loud = max(t, loud + (t - loud) * min(1, dt * 0.2))
+gain = 0.88 / max(loud, 0.38)
+age = age + dt * run
+t = (b0 + b1 + b2 + b3) * 0.25
+deep = max(t, deep + (t - deep) * min(1, dt * 0.25))
+lift = 0.80 / max(deep, 0.10)
+done = if(above(song_duration, 1), min(1, song_position / max(1, song_duration)), age / 240 - floor(age / 240))
+arma = arma + (if(above(run, 0.3), 15.3 + 14.4 * done, 4) - arma) * min(1, dt * 1.4)
+armb = armb + (if(above(run, 0.3), 18.5 + 8 * done, 4) - armb) * min(1, dt * 1.1)
+vua = vua + (min(1.03, lift * (b0 + b1 + b2 + b3) * 0.25) - vua) * min(1, dt * 8)
+vub = vub + (min(1.03, gain * (b5 + b7 + b9 + b11) * 0.21) - vub) * min(1, dt * 8)
+k1 = k1 + (min(1, lift * (b0 + b1 + b2) * 0.31) - k1) * min(1, dt * 2.5)
+k2 = k2 + (min(1, gain * (b5 + b6 + b7) * 0.33) - k2) * min(1, dt * 2.5)
+k3 = k3 + (min(1, gain * (b11 + b12 + b13) * 0.23) - k3) * min(1, dt * 2.5)
+k4 = k4 + (min(1, 0.2 + 0.4 * (vua + vub)) * run - k4) * min(1, dt * 2)
+"""
+
+[[image]]
+id = "back"
+source = "dj-console/back.jpg"
+position = [0.5, 0.5]
+size = 1.0
+max_width = 2
+z = 1
+
+[[text]]
+id = "title"
+value = "${track.title}"
+fallback = "Song title"
+font = "dj-console/VT323-Regular.ttf"
+align = "center"
+position = [0.5, 0.0843]
+size = 68
+reference_height = 1080
+max_width = 0.43
+min_size = 46
+color = "#FFA538"
+z = 20
+
+[[text]]
+id = "artist"
+value = "${track.artist}"
+fallback = "Artist"
+font = "dj-console/VT323-Regular.ttf"
+align = "center"
+position = [0.5, 0.1324]
+size = 42
+reference_height = 1080
+max_width = 0.43
+min_size = 32
+color = "#E0802A"
+z = 21
+
+[foreground]
+z = 5
+areas = [[0.0, 0.0, 0.001, 0.001]]
+texture = "dj-console/parts.webp"
+sprites = 182
+shader = """
+const SCREEN = vec2f(1920., 1080.);
+// The lamps and the two bearings as they are lit in the scene, a label, a tonearm and its shadow.
+const ATLAS = vec2f(1340., 664.);
+const PI = 3.14159265;
+const COPPER = vec3f(.86, .52, .36);
+fn put(p: vec2f, up: vec2f, wide: f32, a: vec4f, b: vec4f) -> Sprite { return Sprite(p / SCREEN, up / 1080., wide / 1080., a, b); }
+fn box(p: vec2f, half: vec2f, a: vec4f, b: vec4f) -> Sprite { return put(p, vec2f(0., -half.y), half.x, a, b); }
+fn band(x: f32) -> f32 {
+    let v = clamp(x, 0., 1.) * 15.;
+    let i = min(u32(v), 14u);
+    return mix(state(3u + i), state(4u + i), fract(v));
+}
+// The bands are raised towards the high notes; here that is taken back a little.
+fn level(x: f32) -> f32 { return clamp(band(x) * mix(state(37u), state(21u) * mix(1., .64, clamp(x, 0., 1.)), smoothstep(.12, .50, x)), 0., 1.); }
+fn light(c: vec3f) -> vec3f { return c * (c * (c * .305306 + .682171) + .012523); }
+// The light of the scene, the same as in the picture behind.
+fn grade(c: vec3f, p: vec2f) -> vec3f {
+    let q = p / SCREEN;
+    var o = c * (1.26 - .16 * q.x - .20 * q.y);
+    let e = (q - vec2f(.98, .05)) / vec2f(.42, .6);
+    let f = (q - vec2f(.05, 0.)) / vec2f(.45, .6);
+    o += exp(-dot(e, e)) * vec3f(.050, .008, .030) + exp(-dot(f, f)) * vec3f(.050, .026, .008);
+    let m = q - .5;
+    o *= 1. - .42 * pow(clamp(dot(m, m) * 2., 0., 1.), 1.3);
+    return light(clamp(o * (1. + o * .10) / (1. + o * .12), vec3f(0.), vec3f(1.)));
+}
+fn colour(t: f32) -> vec3f {
+    let v = clamp(t, 0., 1.) * 2.;
+    return mix(mix(vec3f(1., .50, .06), vec3f(1., .10, .42), min(v, 1.)), vec3f(.22, .28, 1.), max(v - 1., 0.));
+}
+fn deck(second: bool) -> vec2f { return vec2f(select(376., 1544., second), 536.); }
+fn pivot(second: bool) -> vec2f { return vec2f(select(654., 1822., second), 300.); }
+fn turn(second: bool) -> f32 { return radians(select(state(29u), state(30u), second) + .12 * sin(state(22u)) * state(23u)); }
+fn along(p: vec2f, d: vec2f, near: f32, far: f32, wide: f32, a: vec4f, b: vec4f) -> Sprite {
+    return put(p + d * .5 * (near + far), d * .5 * (far - near), wide + 1., vec4f(a.x, wide, a.z, a.w), b);
+}
+// The line on a knob, from 0 to 1.
+fn pointer(p: vec2f, r: f32, v: f32) -> Sprite {
+    let a = radians(mix(-128., 128., clamp(v, 0., 1.)));
+    return along(p - vec2f(0., .031 * r), vec2f(sin(a), -cos(a)), .36 * r, .82 * r, .034 * r, vec4f(7., 0., 1., 9999.), vec4f(.07, .045, .04, 0.));
+}
+
+fn sprite(i: u32) -> Sprite {
+    if (i < 144u) {
+        // The rings: the low notes are at the bottom, the high ones at the top.
+        let k = i % 72u;
+        let x = f32(min(k, 71u - k)) / 35.;
+        let a = radians(95. + 5. * f32(k));
+        let d = vec2f(cos(a), sin(a));
+        let c = deck(i > 71u);
+        return put(c + d * 288., d * 34., 24., vec4f(1., level(x) * 4.3, a, 0.), vec4f(colour(x), c.x));
+    }
+    let two = i % 2u == 1u;
+    if (i < 146u) { return box(deck(two) + vec2f(1., -1.), vec2f(106.), vec4f(2., state(22u) + select(0., 1.7, two), 0., 0.), vec4f(0.)); }
+    if (i < 148u) { return box(deck(two) + vec2f(1., 1.5), vec2f(11.), vec4f(3., 0., 0., 0.), vec4f(deck(two), 0., 0.)); }
+    if (i < 152u) {
+        let t = turn(two);
+        let d = vec2f(-sin(t), cos(t));
+        let dark = i < 150u;
+        let from_ = pivot(two) + select(vec2f(0.), vec2f(10., 17.), dark);
+        return put(from_ + d * 176., -d * select(310., 328., dark), select(68., 88., dark), vec4f(4., t, 0., 0.), vec4f(from_, select(vec2f(1000., 130.), vec2f(1220., 150.), dark)));
+    }
+    if (i < 154u) { return box(pivot(two) + vec2f(0., 1.), vec2f(28.), vec4f(5., 1., 27.2, 0.), vec4f(select(618., 1786., two), 262., select(368., 440., two), 168.)); }
+    if (i < 162u) {
+        // On the beat the light jumps to the next pair; each lamp also has a note of its own.
+        let k = i - 154u;
+        let right = k > 3u;
+        let n = k % 4u;
+        let x = 88. + 112. * f32(n);
+        let hit = select(0., 1., u32(state(28u) + .5) % 4u == n) * state(0u);
+        let on = clamp(max(hit, .8 * smoothstep(.50, .95, level(.06 + .28 * f32(n)))), 0., 1.);
+        return box(vec2f(select(x, 1920. - x, right), 106.), vec2f(56., 80.), vec4f(6., on, 42., 0.), vec4f(select(32., 1440., right), 22., select(0., 448., right), 0.));
+    }
+    if (i < 166u) {
+        let k = i - 162u;
+        let right = k > 1u;
+        let on = select(state(23u) * (.80 + .20 * state(0u)), 1. - state(23u), two);
+        let x = select(120., 1288., right) + select(0., 92., two);
+        return box(vec2f(x, 952.), vec2f(46., 46.), vec4f(6., clamp(on, 0., 1.), 37., 0.), vec4f(select(74., 1242., right), 906., select(0., 184., right), 168.));
+    }
+    if (i < 170u) {
+        let dark = i < 168u;
+        let a = radians(-44. + 88. * select(state(26u), state(27u), two));
+        let d = vec2f(sin(a), -cos(a));
+        let p = vec2f(select(850., 1070., two), 382.9) + select(vec2f(0.), vec2f(2.5, 2.), dark);
+        return along(p, d, 21.5 / d.y * -1., 95.4, .85, vec4f(7., 0., select(1., .5, dark), 360.4), select(vec4f(.047, .031, .024, 0.), vec4f(.45, .27, .08, 0.), dark));
+    }
+    if (i < 177u) {
+        let k = i - 170u;
+        if (k < 3u) { return pointer(vec2f(794. + 111. * f32(k), 456.), 30., state(31u + k)); }
+        if (k == 3u) { return pointer(vec2f(1127., 456.), 30., .28 + .10 * sin(frame.time * .31)); }
+        if (k == 4u) { return pointer(vec2f(960., 690.), 88., state(34u)); }
+        return pointer(vec2f(select(632., 1800., k == 6u), 938.), 36., .5 + select(.12, -.10, k == 6u));
+    }
+    let k = i - 177u;
+    var p = vec2f(select(800., 1120., k == 1u), 825. - 220. * select(state(31u), state(33u), k == 1u));
+    if (k == 2u) { p = vec2f(960. + 75. * sin(frame.time * .23) * state(23u), 958.); }
+    if (k > 2u) { p = vec2f(select(439., 1573., k == 4u) + 9. * sin(frame.time * .4 + f32(k)) * state(23u), 952.); }
+    let half = select(vec2f(29., 15.), vec2f(15., 29.), k > 1u);
+    return box(p, half + 14., vec4f(8., p, 0.), vec4f(half, 0., 0.));
+}
+fn sprite_light(c: vec2f, uv: vec2f, a: vec4f, b: vec4f) -> vec4f {
+    let p = uv * SCREEN;
+    if (a.x < 1.5) {
+        let d = p - vec2f(b.w, 536.);
+        let r = length(d);
+        let u = vec2f(cos(a.z), sin(a.z));
+        // Across the bar and along it, in pixels; a cell is 8 high and 3.4 degrees wide.
+        let x = abs(d.y * u.x - d.x * u.y) - .02967 * r;
+        let y = (r - 268.) / 10.;
+        let j = floor(y);
+        let n = min(a.y, 4.);
+        let on = clamp(n - j, 0., 1.) * step(0., y) * step(j, 3.5);
+        let v = clamp(.5 - x, 0., 1.) * clamp(4.5 - abs(fract(y) * 10. - 5.), 0., 1.) * on;
+        let near = vec2f(max(x, 0.), max(max(268. - r, r - 268. - 10. * n), 0.));
+        let fade = clamp((1. - abs(c.x)) * 3., 0., 1.) * clamp((1. - abs(c.y)) * 3., 0., 1.);
+        let halo = light(b.rgb) * .20 * exp(-length(near) * .16) * min(n, 1.) * fade;
+        return vec4f(grade(b.rgb * .92 + .06, p) * v + halo, v);
+    }
+    if (a.x < 2.5) {
+        let q = -c;
+        let s = sin(a.y);
+        let k = cos(a.y);
+        let e = vec2f(q.x * k + q.y * s, q.y * k - q.x * s);
+        let v = clamp((1. - length(q)) * 106., 0., 1.);
+        return vec4f(grade(fg_tex((vec2f(160., 430.) + e * 160.) / ATLAS).rgb, p) * v, v);
+    }
+    if (a.x < 3.5) {
+        // The spindle and its small shadow.
+        let d = p - b.xy;
+        let v = clamp(7.5 - length(d), 0., 1.);
+        let dark = .7 * smoothstep(10., 5., length(d - vec2f(2., 3.)));
+        return vec4f(grade(vec3f(.85 - length(d + 2.5) / 13.), p) * v, max(v, dark));
+    }
+    if (a.x < 4.5) {
+        let d = p - b.xy;
+        let s = sin(a.y);
+        let k = cos(a.y);
+        let t = fg_tex((b.zw + vec2f(d.x * k + d.y * s, d.y * k - d.x * s)) / ATLAS);
+        if (b.z > 1100.) { return vec4f(0., 0., 0., t.a * .85); }
+        return vec4f(grade(t.rgb, p) * t.a, t.a);
+    }
+    if (a.x < 5.5) {
+        let v = clamp((1. - length(c)) * 28., 0., 1.);
+        return vec4f(light(fg_tex((p - b.xy + b.zw) / ATLAS).rgb) * v, v);
+    }
+    if (a.x < 6.5) {
+        // A lamp that is on, and its light on the wood around it.
+        let d = max(abs(c) - .74, vec2f(0.)) / .26;
+        let v = a.y * clamp(1. - dot(d, d), 0., 1.);
+        return vec4f(light(fg_tex((p - b.xy + b.zw) / ATLAS).rgb) * v, v);
+    }
+    if (a.x < 7.5) {
+        let v = clamp(a.y - abs(c.x) * (a.y + 1.) + .5, 0., 1.) * a.z * clamp(a.w - p.y, 0., 1.);
+        return vec4f(grade(b.rgb, p) * v, v);
+    }
+    // The cap of a fader with its shadow.
+    let d = p - a.yz;
+    let e = abs(d) - b.xy + 4.;
+    let v = clamp(4.5 - length(max(e, vec2f(0.))) - min(max(e.x, e.y), 0.), 0., 1.);
+    let g = max(abs(d - vec2f(3., 6.)) - b.xy + 3., vec2f(0.));
+    let dark = .75 * smoothstep(10., 0., length(g));
+    let tall = b.y > b.x;
+    let w = select(d.y / b.y, d.x / b.x, tall) * .5 + .5;
+    let m = select(d.y, d.x, tall);
+    let l = select(abs(d.x) - b.x, abs(d.y) - b.y, tall) + 3.;
+    let f = (w - .28) / .16;
+    let h = (w - .8) / .1;
+    let metal = COPPER * (.55 + .55 * exp(-f * f) + .25 * exp(-h * h));
+    let mark = clamp(2.1 - abs(m), 0., 1.) * clamp(.5 - l, 0., 1.);
+    return vec4f(grade(mix(metal, vec3f(.08, .04, .03), mark), p) * v, max(v, dark));
+}
+fn foreground(uv: vec2f) -> vec4f { return vec4f(0.); }
+"""

@@ -1,0 +1,181 @@
+name = "Arcade 1985"
+version = 1
+# The wall opens into a neon night of 1985: a sunset made of the spectrum, a grid that rushes at us, palms and arcade games. Put the bottom of the picture on the real floor.
+# Made for a projector on a wall: black is no light, so the edges of the picture disappear. See arcade-1985/arcade-1985.wgsl.
+fragment = """
+@group(1) @binding(0) var picture: texture_2d<f32>;
+@group(1) @binding(1) var glow1: texture_2d<f32>;
+@group(1) @binding(2) var linear: sampler;
+fn visualize(uv: vec2f) -> vec3f {
+    let sharp = textureSampleLevel(picture, linear, uv, 0.).rgb;
+    let glow = textureSampleLevel(glow1, linear, uv, 0.).rgb / 5.;
+    var c = sharp + glow * .34;
+    // Strong colors stay colors: only the brightness is bent, and the very brightest turns white.
+    let top = max(max(c.r, c.g), max(c.b, 1e-4));
+    let bent = 1. - exp(-top * 1.55);
+    c = mix(c * (bent / top), vec3f(bent), smoothstep(1.4, 6., top) * .55);
+    // No light at all at the edges and in the darkest parts.
+    let q = min(uv, 1. - uv) * vec2f(frame.size.x / frame.size.y, 1.);
+    c *= smoothstep(0., .10, q.x) * smoothstep(0., .07, uv.y);
+    let g = fract(sin(dot(uv * frame.size + fract(frame.time) * 61., vec2f(12.9898, 78.233))) * 43758.547);
+    return max(c * 1.004 - .004 + (g - .5) * .004 * sqrt(c), vec3f(0.));
+}
+"""
+
+[script]
+init = "pulse = 0; low = 0; high = 0; b0 = 0; b1 = 0; b2 = 0; b3 = 0; b4 = 0; b5 = 0; b6 = 0; b7 = 0; b8 = 0; b9 = 0; b10 = 0; b11 = 0; b12 = 0; b13 = 0; b14 = 0; b15 = 0; t = 0; loud = 0.6; gain = 1; deep = 0.12; lift = 1; now = 0; beats = 0; since = 9; trip = 0; spin = 0"
+beat = "pulse = 1; since = 0; beats = beats + 1; beats = if(above(beats, 3071), 0, beats)"
+frame = """
+pulse = pulse * pow(0.012, dt)
+low = low + (bass - low) * min(1, dt * 12)
+high = high + (treble - high) * min(1, dt * 9)
+t = min(1, spectrum(0) * 1.10)
+b0 = max(b0 + (t - b0) * min(1, dt * 5), min(t, b0 + dt * 9))
+t = min(1, spectrum(1) * 1.23)
+b1 = max(b1 + (t - b1) * min(1, dt * 5), min(t, b1 + dt * 9))
+t = min(1, spectrum(2) * 1.36)
+b2 = max(b2 + (t - b2) * min(1, dt * 5), min(t, b2 + dt * 9))
+t = min(1, spectrum(4) * 1.49)
+b3 = max(b3 + (t - b3) * min(1, dt * 5), min(t, b3 + dt * 9))
+t = min(1, spectrum(6) * 1.62)
+b4 = max(b4 + (t - b4) * min(1, dt * 5), min(t, b4 + dt * 9))
+t = min(1, spectrum(8) * 1.75)
+b5 = max(b5 + (t - b5) * min(1, dt * 5), min(t, b5 + dt * 9))
+t = min(1, spectrum(11) * 1.88)
+b6 = max(b6 + (t - b6) * min(1, dt * 5), min(t, b6 + dt * 9))
+t = min(1, spectrum(14) * 2.01)
+b7 = max(b7 + (t - b7) * min(1, dt * 5), min(t, b7 + dt * 9))
+t = min(1, spectrum(18) * 2.14)
+b8 = max(b8 + (t - b8) * min(1, dt * 5), min(t, b8 + dt * 9))
+t = min(1, spectrum(22) * 2.27)
+b9 = max(b9 + (t - b9) * min(1, dt * 5), min(t, b9 + dt * 9))
+t = min(1, spectrum(27) * 2.40)
+b10 = max(b10 + (t - b10) * min(1, dt * 5), min(t, b10 + dt * 9))
+t = min(1, spectrum(32) * 2.53)
+b11 = max(b11 + (t - b11) * min(1, dt * 5), min(t, b11 + dt * 9))
+t = min(1, spectrum(38) * 2.66)
+b12 = max(b12 + (t - b12) * min(1, dt * 5), min(t, b12 + dt * 9))
+t = min(1, spectrum(45) * 2.79)
+b13 = max(b13 + (t - b13) * min(1, dt * 5), min(t, b13 + dt * 9))
+t = min(1, spectrum(52) * 2.92)
+b14 = max(b14 + (t - b14) * min(1, dt * 5), min(t, b14 + dt * 9))
+t = min(1, spectrum(60) * 3.05)
+b15 = max(b15 + (t - b15) * min(1, dt * 5), min(t, b15 + dt * 9))
+t = max(max(max(max(max(max(max(max(max(max(max(max(max(max(max(max(max(spectrum(0), spectrum(1)), spectrum(2)), spectrum(3)), spectrum(4)), spectrum(5)), spectrum(6)), spectrum(8)), spectrum(10)), spectrum(12)), spectrum(14)), spectrum(17)), spectrum(20)), spectrum(24)), spectrum(28)), spectrum(34)), spectrum(42)), spectrum(52))
+loud = max(t, loud + (t - loud) * min(1, dt * 0.2))
+gain = 0.92 / max(loud, 0.38)
+now = now + (min(1, t * gain * 1.1) - now) * min(1, dt * 1.5)
+t = (b0 + b1 + b2 + b3) * 0.25
+deep = max(t, deep + (t - deep) * min(1, dt * 0.25))
+lift = 0.88 / max(deep, 0.10)
+since = min(9, since + dt)
+trip = trip + dt * (0.35 + 1.5 * now + 1.6 * pulse)
+trip = if(above(trip, 4000), 0, trip)
+spin = spin + dt * (0.25 + 0.6 * now)
+spin = spin - 25.1327412 * floor(spin / 25.1327412)
+"""
+
+[scene]
+shader = "arcade-1985/arcade-1985.wgsl"
+
+[[scene.texture]]
+name = "lit"
+source = "arcade-1985/lit.jpg"
+
+[[scene.texture]]
+name = "dark"
+source = "arcade-1985/dark.jpg"
+
+[[scene.texture]]
+name = "screens"
+source = "arcade-1985/screens.png"
+
+[[scene.texture]]
+name = "parts"
+source = "arcade-1985/parts.png"
+
+[[scene.texture]]
+name = "picture"
+scale = 1.0
+
+[[scene.texture]]
+name = "glow1"
+scale = 0.5
+
+[[scene.texture]]
+name = "glow2"
+scale = 0.25
+
+[[scene.texture]]
+name = "glow3"
+scale = 0.125
+
+[[scene.texture]]
+name = "glow4"
+scale = 0.0625
+
+[[scene.texture]]
+name = "glow5"
+scale = 0.03125
+
+[[scene.texture]]
+name = "glow6"
+scale = 0.015625
+
+[[scene.pass]]
+fragment = "draw"
+target = "picture"
+
+[[scene.pass]]
+fragment = "down1"
+target = "glow1"
+
+[[scene.pass]]
+fragment = "down2"
+target = "glow2"
+
+[[scene.pass]]
+fragment = "down3"
+target = "glow3"
+
+[[scene.pass]]
+fragment = "down4"
+target = "glow4"
+
+[[scene.pass]]
+fragment = "down5"
+target = "glow5"
+
+[[scene.pass]]
+fragment = "down6"
+target = "glow6"
+
+[[scene.pass]]
+fragment = "up5"
+target = "glow5"
+blend = "add"
+load = true
+
+[[scene.pass]]
+fragment = "up4"
+target = "glow4"
+blend = "add"
+load = true
+
+[[scene.pass]]
+fragment = "up3"
+target = "glow3"
+blend = "add"
+load = true
+
+[[scene.pass]]
+fragment = "up2"
+target = "glow2"
+blend = "add"
+load = true
+
+[[scene.pass]]
+fragment = "up1"
+target = "glow1"
+blend = "add"
+load = true
