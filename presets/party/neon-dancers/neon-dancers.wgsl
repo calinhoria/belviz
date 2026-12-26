@@ -114,7 +114,7 @@ fn limb(from_: vec2f, a: f32, side: f32, long: f32) -> vec2f { return from_ + ve
         // Now and then all do the same; otherwise each one has moves of their own.
         let together = (beats() / 8u) % 3u == 1u;
         let seed = select(f32(i) * 7. + 1., 2., together);
-        let m0 = u32(hash(vec2f(f32((b - 1u) % 64u), select(f32(i) * 7. + 1., 2., ((beats() + 23u) / 8u - 2u) % 3u == 1u && beats() % 8u != 0u || together))) * 11.99);
+        let m0 = u32(hash(vec2f(f32((b - 1u) % 64u), select(f32(i) * 7. + 1., 2., (((beats() + 23u) / 8u - 2u) % 3u == 1u && beats() % 8u != 0u) || together))) * 11.99);
         let m1 = u32(hash(vec2f(f32(b % 64u), seed)) * 11.99);
         var v: array<f32, 11>;
         var moves = MOVES;
