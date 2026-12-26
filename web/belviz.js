@@ -64,5 +64,7 @@ export class BelViz {
   push(pcm, rate) { this.#engine.push(pcm, rate); }
   /** `cover` is the bytes of a PNG, JPEG or WebP picture, or nothing. */
   track({ title = '', artist = '', album = '', seconds = 0, cover } = {}) { this.#own(this.#shown, () => this.#engine.set_track(title, artist, album, Math.round(seconds), cover || new Uint8Array())); }
+  /** Whether the song plays or is paused; it plays until told otherwise. */
+  playing(yes) { this.#engine.set_playing(!!yes); }
   position(seconds) { this.#engine.set_position(Math.max(0, Math.floor(seconds))); }
 }

@@ -19,6 +19,8 @@ pub struct BelViz {
     view_format: wgpu::TextureFormat,
     sound: Sound,
     track: Track,
+    position: u32,
+    playing: bool,
     scene: Option<Scene>,
 }
 /// A loaded preset.
@@ -83,6 +85,8 @@ impl BelViz {
             view_format,
             sound: Sound::new(48000),
             track: Track::default(),
+            position: 0,
+            playing: true,
             scene: None,
         })
     }
@@ -92,6 +96,8 @@ impl BelViz {
     }
     pub fn show(&mut self, mut scene: Scene) {
         scene.renderer.set_track(&self.track);
+        scene.renderer.set_track_position(self.position.into());
+        scene.renderer.set_playing(self.playing);
         self.scene = Some(scene);
     }
     pub fn resize(&mut self, width: u32, height: u32) {
@@ -114,8 +120,16 @@ impl BelViz {
         }
     }
     pub fn set_position(&mut self, seconds: u32) {
+        self.position = seconds;
         if let Some(scene) = &mut self.scene {
             scene.renderer.set_track_position(seconds.into());
+        }
+    }
+    /// Whether the song plays or is paused.
+    pub fn set_playing(&mut self, playing: bool) {
+        self.playing = playing;
+        if let Some(scene) = &mut self.scene {
+            scene.renderer.set_playing(playing);
         }
     }
     /// Draws a picture. `time` is in seconds and only goes up.
